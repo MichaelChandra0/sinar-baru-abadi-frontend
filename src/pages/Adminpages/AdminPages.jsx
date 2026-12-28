@@ -5,7 +5,7 @@ import { cloneAboutUsContent } from "../../data/aboutUsDefaults";
 import { cloneContactPageContent } from "../../data/contactPageDefaults";
 import AboutUsContentEditor from "./AboutUsContentEditor";
 import ContactContentEditor from "./ContactContentEditor";
-import "./KelolaKonten.css";
+import "./kelolakonten.css";
 
 const API_BASE_URL = "https://backend-sinar-baru-abadi.onrender.com/api";
 const API_ORIGIN = "https://backend-sinar-baru-abadi.onrender.com";
