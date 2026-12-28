@@ -1,5 +1,5 @@
 import React from "react";
-import "./kontak.css";
+import "./Kontak.css";
 
 const Kontak = () => {
   return (
