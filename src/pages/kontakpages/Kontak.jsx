@@ -1,5 +1,5 @@
-import React from 'react';
-import './Kontak.css';
+import React from "react";
+import "./kontak.css";
 
 const Kontak = () => {
   return (
@@ -11,7 +11,7 @@ const Kontak = () => {
 
         <div className="workshop-grid">
           {/* Kolom Kiri: Peta & Alamat */}
-         {/* Kolom Kiri: Peta & Alamat */}
+          {/* Kolom Kiri: Peta & Alamat */}
           <div className="workshop-left">
             <div className="map-wrapper">
               <iframe
@@ -29,13 +29,15 @@ const Kontak = () => {
             <div className="alamat-row">
               <span className="alamat-label">Alamat Toko</span>
               <p className="alamat-value">
-                Jl. Sukatani I, 8 Ilir, Kec. Ilir Timur II, Kota Palembang, Sumatera Selatan 30961
+                Jl. Sukatani I, 8 Ilir, Kec. Ilir Timur II, Kota Palembang,
+                Sumatera Selatan 30961
               </p>
             </div>
 
             <div className="alamat-footer">
               <p className="alamat-note">
-                Lihat lokasi workshop kami melalui Google Maps untuk menemukan rute perjalanan.
+                Lihat lokasi workshop kami melalui Google Maps untuk menemukan
+                rute perjalanan.
               </p>
               <a
                 href="https://maps.google.com/?q=Jl.+Sukatani+I,+8+Ilir,+Kec.+Ilir+Timur+II,+Kota+Palembang,+Sumatera+Selatan+30961"
@@ -71,8 +73,8 @@ const Kontak = () => {
             <div className="kunjungan-info">
               <h3>Kunjungan ke Toko</h3>
               <p>
-                Kami siap membantu memenuhi kebutuhan aluminium dan kaca Anda. Silakan
-                hubungi kami terlebih dahulu sebelum berkunjung ke toko.
+                Kami siap membantu memenuhi kebutuhan aluminium dan kaca Anda.
+                Silakan hubungi kami terlebih dahulu sebelum berkunjung ke toko.
               </p>
             </div>
           </div>
@@ -88,8 +90,9 @@ const Kontak = () => {
               Percakapan pertama, <br /> langkah menuju ruang Anda.
             </h2>
             <p className="kontak-resmi-desc">
-              Diskusikan kebutuhan aluminium dan kaca Anda bersama tim Sinar Baru Abadi.
-              Kami siap membantu memberikan informasi dan solusi sesuai kebutuhan Anda.
+              Diskusikan kebutuhan aluminium dan kaca Anda bersama tim Sinar
+              Baru Abadi. Kami siap membantu memberikan informasi dan solusi
+              sesuai kebutuhan Anda.
             </p>
           </div>
 
@@ -130,8 +133,8 @@ const Kontak = () => {
           <span className="section-tag">03 / SEBELUM MENGHUBUNGI KAMI</span>
           <h2 className="persiapan-title">Siapkan cerita ruang Anda.</h2>
           <p className="persiapan-desc">
-            Sedikit informasi membantu kami memahami kebutuhan Anda agar konsultasi lebih
-            terarah.
+            Sedikit informasi membantu kami memahami kebutuhan Anda agar
+            konsultasi lebih terarah.
           </p>
         </div>
 
@@ -161,8 +164,6 @@ const Kontak = () => {
           </div>
         </div>
       </section>
-
-     
     </main>
   );
 };
