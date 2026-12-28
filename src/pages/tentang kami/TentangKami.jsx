@@ -1,37 +1,45 @@
-import React, { useEffect, useState } from 'react';
-import './TentangKami.css';
+import React, { useEffect, useState } from "react";
+import "./TentangKami.css";
 
 const ArrowUpRight = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <line x1="7" y1="17" x2="17" y2="7"></line>
     <polyline points="7 7 17 7 17 17"></polyline>
   </svg>
 );
 
 const TentangKami = () => {
+  const [data, setData] = useState([]);
 
-  const [data , setData] = useState([])
-  
-  useEffect(()=>{
-        fetch("https://3mhwz4sv-8000.asse.devtunnels.ms/api/about-us/")
+  useEffect(() => {
+    fetch("https://3mhwz4sv-8000.asse.devtunnels.ms/api/about-us/")
       .then((response) => {
-          if (!response.ok) {
-            throw new Error("Gagal mengambil data");
-          }
-          return response.json();
-        })
-  
-         .then((data) => {
-          setData(data);
-        })
-        .catch((error) => {
-          console.error("Error:", error);
-        }) 
-  }, [])
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data");
+        }
+        return response.json();
+      })
 
-  useEffect(()=> {
-    console.log(data)
-  },[data])
+      .then((data) => {
+        setData(data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }, []);
+
+  useEffect(() => {
+    console.log(data);
+  }, [data]);
 
   return (
     <main className="tentang-container">
@@ -53,8 +61,9 @@ const TentangKami = () => {
 
           <div className="tentang-header-right">
             <p className="tentang-header-desc">
-              Kami membantu mewujudkan ruang yang nyaman melalui solusi aluminium dan
-              kaca, dari pemilihan bahan hingga pemasangan yang rapi.
+              Kami membantu mewujudkan ruang yang nyaman melalui solusi
+              aluminium dan kaca, dari pemilihan bahan hingga pemasangan yang
+              rapi.
             </p>
           </div>
         </div>
@@ -75,7 +84,6 @@ const TentangKami = () => {
           </span>
         </div>
 
-
         <div className="profil-content-column">
           <div>
             <span className="section-tag">01 / PROFIL TOKO</span>
@@ -84,14 +92,15 @@ const TentangKami = () => {
             </h2>
 
             <p className="profil-desc">
-              Sinar Baru Abadi adalah penyedia layanan aluminium dan kaca untuk hunian
-              maupun tempat usaha. Kami melayani pembuatan dan pemasangan kusen, pintu,
-              jendela, etalase, cermin, hingga kitchen set aluminium.
+              Sinar Baru Abadi adalah penyedia layanan aluminium dan kaca untuk
+              hunian maupun tempat usaha. Kami melayani pembuatan dan pemasangan
+              kusen, pintu, jendela, etalase, cermin, hingga kitchen set
+              aluminium.
             </p>
             <p className="profil-desc">
-              Bagi kami, hasil yang baik dimulai dari percakapan yang terbuka. Kami
-              mendengarkan kebutuhan Anda, membantu memilih material sesuai fungsi dan
-              anggaran, lalu mengerjakannya dengan teliti.
+              Bagi kami, hasil yang baik dimulai dari percakapan yang terbuka.
+              Kami mendengarkan kebutuhan Anda, membantu memilih material sesuai
+              fungsi dan anggaran, lalu mengerjakannya dengan teliti.
             </p>
           </div>
 
@@ -110,8 +119,8 @@ const TentangKami = () => {
             <span className="value-num">01</span>
             <h3 className="value-title">Mendengarkan lebih dulu</h3>
             <p className="value-desc">
-              Setiap ruang punya kebutuhan berbeda. Kami berdiskusi untuk menemukan
-              solusi yang sesuai, bukan sekadar menawarkan produk.
+              Setiap ruang punya kebutuhan berbeda. Kami berdiskusi untuk
+              menemukan solusi yang sesuai, bukan sekadar menawarkan produk.
             </p>
           </div>
 
@@ -119,8 +128,8 @@ const TentangKami = () => {
             <span className="value-num">02</span>
             <h3 className="value-title">Terbuka dalam spesifikasi</h3>
             <p className="value-desc">
-              Pilihan profil, jenis kaca, dan detail pengerjaan dibicarakan sejak awal
-              agar Anda memahami apa yang dipilih.
+              Pilihan profil, jenis kaca, dan detail pengerjaan dibicarakan
+              sejak awal agar Anda memahami apa yang dipilih.
             </p>
           </div>
 
@@ -128,8 +137,8 @@ const TentangKami = () => {
             <span className="value-num">03</span>
             <h3 className="value-title">Teliti sampai selesai</h3>
             <p className="value-desc">
-              Dari pengukuran hingga pemeriksaan akhir, kerapian dan fungsi menjadi
-              perhatian di setiap tahap pengerjaan.
+              Dari pengukuran hingga pemeriksaan akhir, kerapian dan fungsi
+              menjadi perhatian di setiap tahap pengerjaan.
             </p>
           </div>
         </div>
@@ -139,13 +148,16 @@ const TentangKami = () => {
       <section className="quality-section">
         <div className="quality-left">
           <div>
-            <span className="section-tag dark-tag">03 / KOMITMEN MUTU MATERIAL</span>
+            <span className="section-tag dark-tag">
+              03 / KOMITMEN MUTU MATERIAL
+            </span>
             <h2 className="quality-title">
               Mutu bukan sekadar <br /> tampilan luar.
             </h2>
             <p className="quality-desc">
-              Bahan yang tepat, pengerjaan yang teliti, dan pemeriksaan fungsi adalah
-              bagian dari komitmen kami untuk hasil yang dapat Anda andalkan.
+              Bahan yang tepat, pengerjaan yang teliti, dan pemeriksaan fungsi
+              adalah bagian dari komitmen kami untuk hasil yang dapat Anda
+              andalkan.
             </p>
           </div>
 
@@ -161,8 +173,8 @@ const TentangKami = () => {
             <div className="quality-item-content">
               <h3>Aluminium sesuai kebutuhan</h3>
               <p>
-                Profil dipilih dengan mempertimbangkan ukuran bukaan, fungsi, dan
-                kebutuhan konstruksi.
+                Profil dipilih dengan mempertimbangkan ukuran bukaan, fungsi,
+                dan kebutuhan konstruksi.
               </p>
             </div>
           </div>
@@ -172,8 +184,8 @@ const TentangKami = () => {
             <div className="quality-item-content">
               <h3>Kaca sesuai fungsi ruang</h3>
               <p>
-                Jenis dan ketebalan kaca didiskusikan dengan memperhatikan penggunaan
-                dan keamanan.
+                Jenis dan ketebalan kaca didiskusikan dengan memperhatikan
+                penggunaan dan keamanan.
               </p>
             </div>
           </div>
@@ -183,8 +195,8 @@ const TentangKami = () => {
             <div className="quality-item-content">
               <h3>Detail sambungan yang rapi</h3>
               <p>
-                Potongan, sambungan, dan pemasangan diperhatikan agar hasil akhir presisi
-                dan nyaman digunakan.
+                Potongan, sambungan, dan pemasangan diperhatikan agar hasil
+                akhir presisi dan nyaman digunakan.
               </p>
             </div>
           </div>
@@ -194,8 +206,8 @@ const TentangKami = () => {
             <div className="quality-item-content">
               <h3>Pemeriksaan sebelum serah terima</h3>
               <p>
-                Kami memeriksa kerapian, kelancaran bukaan, serta fungsi aksesori bersama
-                hasil pemasangan.
+                Kami memeriksa kerapian, kelancaran bukaan, serta fungsi
+                aksesori bersama hasil pemasangan.
               </p>
             </div>
           </div>
@@ -219,23 +231,24 @@ const TentangKami = () => {
           <div className="info-row">
             <span className="info-label">Layanan utama</span>
             <p className="info-value">
-              Kusen, pintu & jendela aluminium, etalase, cermin, dan kitchen set aluminium.
+              Kusen, pintu & jendela aluminium, etalase, cermin, dan kitchen set
+              aluminium.
             </p>
           </div>
 
           <div className="info-row">
             <span className="info-label">Pemesanan custom</span>
             <p className="info-value">
-              Ukuran, model, dan pilihan material disesuaikan dengan kebutuhan serta
-              anggaran Anda.
+              Ukuran, model, dan pilihan material disesuaikan dengan kebutuhan
+              serta anggaran Anda.
             </p>
           </div>
 
           <div className="info-row">
             <span className="info-label">Konsultasi awal</span>
             <p className="info-value">
-              Ceritakan kebutuhan dan siapkan perkiraan ukuran atau foto area pemasangan
-              melalui WhatsApp.
+              Ceritakan kebutuhan dan siapkan perkiraan ukuran atau foto area
+              pemasangan melalui WhatsApp.
             </p>
           </div>
         </div>
@@ -252,7 +265,8 @@ const TentangKami = () => {
 
         <div className="cta-right">
           <p className="cta-sub">
-            Diskusikan kebutuhan dan pilihan material Anda bersama tim Sinar Baru Abadi.
+            Diskusikan kebutuhan dan pilihan material Anda bersama tim Sinar
+            Baru Abadi.
           </p>
           <a
             href="https://wa.me/6281234567890"

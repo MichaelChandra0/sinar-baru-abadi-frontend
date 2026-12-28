@@ -1,9 +1,18 @@
-import React, { useState } from 'react';
-import './Beranda.css';
+import React, { useState } from "react";
+import "./Beranda.css";
 
 // Ikon Panah Diagonal (↗)
 const ArrowUpRight = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <line x1="7" y1="17" x2="17" y2="7"></line>
     <polyline points="7 7 17 7 17 17"></polyline>
   </svg>
@@ -11,7 +20,16 @@ const ArrowUpRight = () => (
 
 // Ikon Panah Bawah (↓)
 const ArrowDown = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <line x1="12" y1="5" x2="12" y2="19"></line>
     <polyline points="19 12 12 19 5 12"></polyline>
   </svg>
@@ -27,19 +45,19 @@ const Beranda = () => {
 
   const faqList = [
     {
-      question: 'Bagaimana alur konsultasi awalnya?',
+      question: "Bagaimana alur konsultasi awalnya?",
       answer:
-        'Kami akan mendiskusikan kebutuhan bangunan Anda, mulai dari perkiraan ukuran, pilihan model, hingga estimasi anggaran. Ini adalah tahap awal agar kami bisa memberikan saran bahan yang paling tepat.',
+        "Kami akan mendiskusikan kebutuhan bangunan Anda, mulai dari perkiraan ukuran, pilihan model, hingga estimasi anggaran. Ini adalah tahap awal agar kami bisa memberikan saran bahan yang paling tepat.",
     },
     {
-      question: 'Apakah bisa pesan ukuran bervariasi?',
+      question: "Apakah bisa pesan ukuran bervariasi?",
       answer:
-        'Tentu saja. Semua produk kusen aluminium, etalase kaca, maupun kitchen set kami dibuat secara custom menyesuaikan ukuran presisi di lokasi Anda.',
+        "Tentu saja. Semua produk kusen aluminium, etalase kaca, maupun kitchen set kami dibuat secara custom menyesuaikan ukuran presisi di lokasi Anda.",
     },
     {
-      question: 'Bagaimana cara memulai pemesanan?',
+      question: "Bagaimana cara memulai pemesanan?",
       answer:
-        'Anda dapat menghubungi tim kami melalui tombol Konsultasi Sekarang via WhatsApp untuk menjadwalkan survei lokasi dan pengukuran gratis.',
+        "Anda dapat menghubungi tim kami melalui tombol Konsultasi Sekarang via WhatsApp untuk menjadwalkan survei lokasi dan pengukuran gratis.",
     },
   ];
 
@@ -48,14 +66,16 @@ const Beranda = () => {
       {/* ================= HERO SECTION ================= */}
       <section className="hero-section">
         <div className="hero-left">
-          <span className="eyebrow-text">JASA PASANG ALUMINIUM & KACA PROFESSIONAL</span>
+          <span className="eyebrow-text">
+            JASA PASANG ALUMINIUM & KACA PROFESSIONAL
+          </span>
           <h1 className="hero-title">
             Penyedia Layanan Pemasangan <br /> Aluminium & Kaca
           </h1>
           <p className="hero-desc">
-            Pemasangan presisi untuk tempat tinggal dan usaha Anda. Kami membantu
-            Anda memilih spesifikasi yang tepat, bekerja sesuai jadwal, dan memberikan
-            jaminan kualitas di setiap sudut.
+            Pemasangan presisi untuk tempat tinggal dan usaha Anda. Kami
+            membantu Anda memilih spesifikasi yang tepat, bekerja sesuai jadwal,
+            dan memberikan jaminan kualitas di setiap sudut.
           </p>
 
           <div className="hero-actions">
@@ -103,7 +123,8 @@ const Beranda = () => {
             <h2 className="section-title">Ringkasan Layanan</h2>
           </div>
           <p className="section-side-desc">
-            Solusi aluminium dan kaca yang tepat, di setiap tahap pembangunan Anda.
+            Solusi aluminium dan kaca yang tepat, di setiap tahap pembangunan
+            Anda.
           </p>
         </div>
 
@@ -117,8 +138,9 @@ const Beranda = () => {
             <h3 className="card-title">Kusen Aluminium</h3>
             <p className="card-subtitle">Kokoh, presisi, dan anti rayap.</p>
             <p className="card-desc">
-              Wujudkan rangka pintu dan jendela yang tahan segala cuaca. Kami memastikan
-              ukuran yang presisi serta pemasangan rapi untuk hunian maupun tempat usaha Anda.
+              Wujudkan rangka pintu dan jendela yang tahan segala cuaca. Kami
+              memastikan ukuran yang presisi serta pemasangan rapi untuk hunian
+              maupun tempat usaha Anda.
             </p>
             <div className="card-footer">Fabrikasi & Pemasangan</div>
           </div>
@@ -130,11 +152,13 @@ const Beranda = () => {
               <ArrowUpRight />
             </div>
             <h3 className="card-title">Etalase Kaca & Cermin</h3>
-            <p className="card-subtitle">Tampilan jernih, elegan, dan fungsional.</p>
+            <p className="card-subtitle">
+              Tampilan jernih, elegan, dan fungsional.
+            </p>
             <p className="card-desc">
-              Mulai dari rak pajang toko hingga cermin dinding dekoratif. Kami menggunakan
-              material kaca berkualitas dengan bingkai aluminium kokoh untuk hasil akhir yang
-              aman dan menawan.
+              Mulai dari rak pajang toko hingga cermin dinding dekoratif. Kami
+              menggunakan material kaca berkualitas dengan bingkai aluminium
+              kokoh untuk hasil akhir yang aman dan menawan.
             </p>
             <div className="card-footer">Desain Custom & Perakitan</div>
           </div>
@@ -146,11 +170,13 @@ const Beranda = () => {
               <ArrowUpRight />
             </div>
             <h3 className="card-title">Kitchen Set</h3>
-            <p className="card-subtitle">Dapur modern yang rapi dan higienis.</p>
+            <p className="card-subtitle">
+              Dapur modern yang rapi dan higienis.
+            </p>
             <p className="card-desc">
-              Wujudkan dapur impian yang bebas dari masalah lapuk, lembap, maupun rayap.
-              Kami merancang dan memasang kabinet dapur aluminium yang kokoh dengan desain
-              modern sesuai ukuran ruangan Anda.
+              Wujudkan dapur impian yang bebas dari masalah lapuk, lembap,
+              maupun rayap. Kami merancang dan memasang kabinet dapur aluminium
+              yang kokoh dengan desain modern sesuai ukuran ruangan Anda.
             </p>
             <div className="card-footer">Konsultasi Desain & Instalasi</div>
           </div>
@@ -161,16 +187,21 @@ const Beranda = () => {
       <section className="process-section">
         <div className="process-left">
           <div>
-            <span className="section-tag dark-tag">02 / Tahapan Pengerjaan</span>
+            <span className="section-tag dark-tag">
+              02 / Tahapan Pengerjaan
+            </span>
             <h2 className="process-title">
               Proses yang jelas. <br /> Hasil yang presisi.
             </h2>
             <p className="process-desc">
-              Tanpa proses yang rumit. Mulai dari pengukuran yang akurat, pemilihan bahan
-              yang tepat, hingga pemasangan rapi untuk setiap proyek Anda.
+              Tanpa proses yang rumit. Mulai dari pengukuran yang akurat,
+              pemilihan bahan yang tepat, hingga pemasangan rapi untuk setiap
+              proyek Anda.
             </p>
           </div>
-          <p className="process-footnote">Teliti dalam ukuran. Rapi dalam pemasangan.</p>
+          <p className="process-footnote">
+            Teliti dalam ukuran. Rapi dalam pemasangan.
+          </p>
         </div>
 
         <div className="process-right">
@@ -179,8 +210,8 @@ const Beranda = () => {
             <div className="step-content">
               <h3>Pertama, survei & ukur.</h3>
               <p>
-                Kami mendengarkan kebutuhan desain Anda dan melakukan pengukuran langsung
-                ke lokasi agar tidak ada ukuran yang meleset.
+                Kami mendengarkan kebutuhan desain Anda dan melakukan pengukuran
+                langsung ke lokasi agar tidak ada ukuran yang meleset.
               </p>
             </div>
           </div>
@@ -190,8 +221,8 @@ const Beranda = () => {
             <div className="step-content">
               <h3>Kedua, pilih bahan & rakit.</h3>
               <p>
-                Kami membantu untuk memilih jenis profil aluminium atau kaca terbaik sesuai
-                kebutuhan, lalu merakitnya secara presisi.
+                Kami membantu untuk memilih jenis profil aluminium atau kaca
+                terbaik sesuai kebutuhan, lalu merakitnya secara presisi.
               </p>
             </div>
           </div>
@@ -201,8 +232,8 @@ const Beranda = () => {
             <div className="step-content">
               <h3>Ketiga, pasang & serah terima.</h3>
               <p>
-                Tim teknisi kami memasang setiap bagian dengan rapi di lokasi, memastikan
-                seluruh fungsi berjalan lancar sebelum serah terima.
+                Tim teknisi kami memasang setiap bagian dengan rapi di lokasi,
+                memastikan seluruh fungsi berjalan lancar sebelum serah terima.
               </p>
             </div>
           </div>
@@ -220,12 +251,14 @@ const Beranda = () => {
 
         <div className="advantage-right">
           <h3 className="advantage-heading">
-            Setiap bangunan punya karakter unik. Solusi aluminiumnya pun harus demikian.
+            Setiap bangunan punya karakter unik. Solusi aluminiumnya pun harus
+            demikian.
           </h3>
           <p className="advantage-desc">
-            Di Sinar Baru Abadi, kami memadukan material berkualitas dengan pengerjaan yang
-            teliti. Kami berdiskusi langsung dengan Anda untuk memahami detail ukuran,
-            menyarankan bahan terbaik sesuai anggaran, dan memastikan hasil pemasangan yang rapi.
+            Di Sinar Baru Abadi, kami memadukan material berkualitas dengan
+            pengerjaan yang teliti. Kami berdiskusi langsung dengan Anda untuk
+            memahami detail ukuran, menyarankan bahan terbaik sesuai anggaran,
+            dan memastikan hasil pemasangan yang rapi.
           </p>
         </div>
       </section>
@@ -249,7 +282,7 @@ const Beranda = () => {
                   aria-expanded={isOpen}
                 >
                   <span>{item.question}</span>
-                  <span className="faq-icon">{isOpen ? '−' : '+'}</span>
+                  <span className="faq-icon">{isOpen ? "−" : "+"}</span>
                 </button>
                 {isOpen && <p className="faq-answer">{item.answer}</p>}
               </div>
