@@ -1,0 +1,79 @@
+/* Import font Serif untuk logo & Sans-serif untuk menu agar mirip gambar */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@400;500&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f7f7f7;
+  padding: 20px 60px;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Gaya Teks Brand "Sinar Baru Abadi" */
+.navbar-brand a {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px;
+  color: #1a1a1a;
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  /* Sedikit memanjangkan teks secara vertikal seperti pada gambar */
+  display: inline-block;
+  transform: scaleY(1.15);
+}
+
+/* Wadah menu dan tombol di sisi kanan */
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+}
+
+/* Daftar Link Navigasi */
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.navbar-links a {
+  text-decoration: none;
+  color: #333333;
+  font-size: 14px;
+  font-weight: 400;
+  padding-bottom: 3px;
+  border-bottom: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+/* Garis bawah untuk menu yang aktif ("Beranda") */
+.navbar-links a.active,
+.navbar-links a:hover {
+  color: #111111;
+  border-bottom: 1px solid #111111;
+}
+
+/* Tombol Hitam "Konsultasi Sekarang" */
+.navbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #181818;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 16px 24px;
+  transition: background-color 0.2s ease;
+}
+
+.navbar-btn:hover {
+  background-color: #333333;
+}

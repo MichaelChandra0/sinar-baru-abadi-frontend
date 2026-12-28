@@ -1,0 +1,363 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@400;500&display=swap');
+
+:root {
+  --bg-page: #f7f7f7;
+  --bg-dark: #1d1d1b;
+  --text-primary: #1a1a1a;
+  --text-secondary: #555555;
+  --text-muted: #777777;
+  --border-light: #e2e2e2;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.kontak-container {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Efek huruf serif sedikit memanjang secara vertikal sesuai identitas desain */
+.workshop-main-title,
+.map-card-title,
+.jam-title,
+.kontak-resmi-title,
+.kontak-value,
+.persiapan-title,
+.persiapan-step-title,
+.footer-brand {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  transform: scaleY(1.12);
+  transform-origin: left center;
+}
+
+.section-tag {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+
+/* ================= 01 / KUNJUNGI WORKSHOP ================= */
+.workshop-section {
+  padding: 36px 60px 64px;
+}
+
+.workshop-main-title {
+  font-size: 38px;
+  line-height: 1.15;
+  margin-bottom: 32px;
+  color: var(--text-primary);
+}
+
+.workshop-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 48px;
+  align-items: start;
+}
+
+/* Kotak Peta dengan motif grid halus seperti pada gambar */
+/* ================= PETA GOOGLE MAPS ================= */
+.map-wrapper {
+  width: 100%;
+  height: 340px;
+  background-color: #ececec;
+  border: 1px solid var(--border-light);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.map-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* Filter grayscale tipis agar selaras dengan desain monokrom, lalu berwarna saat di-hover */
+  filter: grayscale(85%) contrast(95%);
+  transition: filter 0.3s ease;
+}
+
+.map-wrapper:hover iframe {
+  filter: grayscale(0%) contrast(100%);
+}
+
+.alamat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin-bottom: 14px;
+}
+
+.alamat-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.alamat-value {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.alamat-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.alamat-note {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.maps-direct-link {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--text-primary);
+  padding-bottom: 2px;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.maps-direct-link:hover {
+  opacity: 0.7;
+}
+
+/* Kolom Kanan: Jam Operasional */
+.jam-title {
+  font-size: 24px;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+
+.jam-table {
+  border-top: 1px solid var(--border-light);
+  margin-bottom: 28px;
+}
+
+.jam-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 11.5px;
+}
+
+.jam-day {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.jam-time {
+  color: var(--text-secondary);
+}
+
+.kunjungan-info h3 {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.kunjungan-info p {
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* ================= 02 / KONTAK RESMI (DARK SECTION) ================= */
+.kontak-resmi-section {
+  background-color: var(--bg-dark);
+  color: #ffffff;
+  margin: 0 20px;
+  padding: 64px 56px;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 64px;
+}
+
+.kontak-resmi-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.dark-tag {
+  color: #888888;
+}
+
+.kontak-resmi-title {
+  font-size: 40px;
+  line-height: 1.16;
+  color: #ffffff;
+  margin-bottom: 24px;
+}
+
+.kontak-resmi-desc {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #b5b5b5;
+  max-width: 390px;
+}
+
+.kontak-resmi-line {
+  border-top: 1px solid #333333;
+  margin-top: 48px;
+  width: 90%;
+}
+
+.kontak-resmi-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.kontak-item-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: baseline;
+  padding: 28px 0;
+  border-top: 1px solid #333333;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.kontak-item-row:last-child {
+  border-bottom: 1px solid #333333;
+}
+
+.kontak-item-row:hover {
+  opacity: 0.75;
+}
+
+.kontak-label {
+  font-size: 11.5px;
+  color: #888888;
+}
+
+.kontak-value {
+  font-size: 20px;
+  color: #ffffff;
+}
+
+/* ================= 03 / SEBELUM MENGHUBUNGI KAMI ================= */
+.persiapan-section {
+  padding: 56px 60px 64px;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 64px;
+}
+
+.persiapan-title {
+  font-size: 36px;
+  line-height: 1.18;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+}
+
+.persiapan-desc {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 360px;
+}
+
+.persiapan-right {
+  border-top: 1px solid var(--border-light);
+}
+
+.persiapan-row {
+  display: grid;
+  grid-template-columns: 44px 190px 1fr;
+  align-items: baseline;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.persiapan-num {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.persiapan-step-title {
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+.persiapan-step-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ================= MINI FOOTER ================= */
+.kontak-mini-footer {
+  padding: 28px 60px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-brand {
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+.footer-ig,
+.footer-tagline {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ================= RESPONSIVE MOBILE & TABLET ================= */
+@media (max-width: 960px) {
+  .workshop-section,
+  .persiapan-section {
+    padding: 40px 24px;
+  }
+
+  .workshop-grid,
+  .kontak-resmi-section,
+  .persiapan-section {
+    grid-template-columns: 1fr;
+  }
+
+  .kontak-resmi-section {
+    margin: 0;
+    padding: 40px 24px;
+  }
+
+  .alamat-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .alamat-value {
+    text-align: left;
+  }
+
+  .kontak-item-row,
+  .persiapan-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .kontak-mini-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 24px;
+  }
+}
