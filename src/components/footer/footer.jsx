@@ -1,5 +1,5 @@
-import React from 'react';
-import './Footer.css';
+import React from "react";
+import "./footer.css";
 
 const Footer = () => {
   return (
@@ -25,7 +25,9 @@ const Footer = () => {
 
       {/* Bagian Kanan: Tagline */}
       <div className="footer-right">
-        <span className="footer-tagline">Pemasangan rapi. Kualitas terjamin.</span>
+        <span className="footer-tagline">
+          Pemasangan rapi. Kualitas terjamin.
+        </span>
       </div>
     </footer>
   );
