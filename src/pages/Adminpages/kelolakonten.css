@@ -67,7 +67,9 @@
   color: var(--admin-ink);
   font: 500 11px var(--admin-sans);
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .admin-logout-button:hover {
@@ -128,7 +130,9 @@
   color: #fff;
   font: 500 11px var(--admin-sans);
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .btn-admin-dark:hover:not(:disabled) {
