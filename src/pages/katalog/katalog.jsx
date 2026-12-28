@@ -1,96 +1,111 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 
-import './Katalog.css';
-import CatalogCard from '../../component/card/CatalogCard';
+import "./katalog.css";
+import CatalogCard from "../../component/card/CatalogCard";
 
 const ArrowUpRight = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <line x1="7" y1="17" x2="17" y2="7"></line>
     <polyline points="7 7 17 7 17 17"></polyline>
   </svg>
 );
 
 const Katalog = () => {
-  const [activeCategory, setActiveCategory] = useState('Semua produk');
-  const [searchInput, setSearchInput] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
- 
+  const [activeCategory, setActiveCategory] = useState("Semua produk");
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+
   // Tab filter kategori
   const categoryTabs = [
-    'Semua produk',
-    'Kusen aluminium',
-    'Etalase & cermin',
-    'Kitchen set',
+    "Semua produk",
+    "Kusen aluminium",
+    "Etalase & cermin",
+    "Kitchen set",
   ];
 
   // CONTOH STRUKTUR DATA DARI BACKEND (Nanti tinggal ganti dengan state hasil fetch API)
   const catalogData = [
     {
       id: 1,
-      imageUrl: 'https://images.unsplash.com/photo-1503708928676-1cb796a0891e?auto=format&fit=crop&w=800&q=80',
-      category: 'KUSEN ALUMINIUM',
-      filterGroup: 'Kusen aluminium',
-      title: 'Jendela geser aluminium',
-      description: 'Bukaan praktis untuk cahaya dan udara yang lebih leluasa.',
-      specPrimary: 'Profil aluminium',
-      specSecondary: 'Kaca bening',
+      imageUrl:
+        "https://images.unsplash.com/photo-1503708928676-1cb796a0891e?auto=format&fit=crop&w=800&q=80",
+      category: "KUSEN ALUMINIUM",
+      filterGroup: "Kusen aluminium",
+      title: "Jendela geser aluminium",
+      description: "Bukaan praktis untuk cahaya dan udara yang lebih leluasa.",
+      specPrimary: "Profil aluminium",
+      specSecondary: "Kaca bening",
     },
     {
       id: 2,
-      imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-      category: 'KUSEN ALUMINIUM',
-      filterGroup: 'Kusen aluminium',
-      title: 'Pintu aluminium kaca',
-      description: 'Tampilan ringan dan modern untuk akses antar-ruang.',
-      specPrimary: 'Rangka aluminium',
-      specSecondary: 'Panel kaca',
+      imageUrl:
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+      category: "KUSEN ALUMINIUM",
+      filterGroup: "Kusen aluminium",
+      title: "Pintu aluminium kaca",
+      description: "Tampilan ringan dan modern untuk akses antar-ruang.",
+      specPrimary: "Rangka aluminium",
+      specSecondary: "Panel kaca",
     },
     {
       id: 3,
-      imageUrl: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
-      category: 'ETALASE & CERMIN',
-      filterGroup: 'Etalase & cermin',
-      title: 'Etalase kaca',
-      description: 'Pajangan lebih tertata, produk terlihat dari setiap sisi.',
-      specPrimary: 'Rangka aluminium',
-      specSecondary: 'Rak kaca',
+      imageUrl:
+        "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
+      category: "ETALASE & CERMIN",
+      filterGroup: "Etalase & cermin",
+      title: "Etalase kaca",
+      description: "Pajangan lebih tertata, produk terlihat dari setiap sisi.",
+      specPrimary: "Rangka aluminium",
+      specSecondary: "Rak kaca",
     },
     {
       id: 4,
-      imageUrl: 'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80',
-      category: 'ETALASE & CERMIN',
-      filterGroup: 'Etalase & cermin',
-      title: 'Cermin dinding custom',
-      description: 'Sentuhan sederhana yang membuat ruang terasa lapang.',
-      specPrimary: 'Ukuran custom',
-      specSecondary: 'Pilihan bingkai',
+      imageUrl:
+        "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80",
+      category: "ETALASE & CERMIN",
+      filterGroup: "Etalase & cermin",
+      title: "Cermin dinding custom",
+      description: "Sentuhan sederhana yang membuat ruang terasa lapang.",
+      specPrimary: "Ukuran custom",
+      specSecondary: "Pilihan bingkai",
     },
     {
       id: 5,
-      imageUrl: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80',
-      category: 'KITCHEN SET',
-      filterGroup: 'Kitchen set',
-      title: 'Kitchen set aluminium',
-      description: 'Kabinet rapi dan mudah dirawat untuk dapur sehari-hari.',
-      specPrimary: 'Kabinet aluminium',
-      specSecondary: 'Desain custom',
+      imageUrl:
+        "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80",
+      category: "KITCHEN SET",
+      filterGroup: "Kitchen set",
+      title: "Kitchen set aluminium",
+      description: "Kabinet rapi dan mudah dirawat untuk dapur sehari-hari.",
+      specPrimary: "Kabinet aluminium",
+      specSecondary: "Desain custom",
     },
     {
       id: 6,
-      imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
-      category: 'KUSEN ALUMINIUM',
-      filterGroup: 'Kusen aluminium',
-      title: 'Partisi aluminium kaca',
-      description: 'Bagi fungsi ruang tanpa mengurangi kesan terbuka.',
-      specPrimary: 'Rangka aluminium',
-      specSecondary: 'Panel kaca',
+      imageUrl:
+        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+      category: "KUSEN ALUMINIUM",
+      filterGroup: "Kusen aluminium",
+      title: "Partisi aluminium kaca",
+      description: "Bagi fungsi ruang tanpa mengurangi kesan terbuka.",
+      specPrimary: "Rangka aluminium",
+      specSecondary: "Panel kaca",
     },
   ];
 
   // Filter berdasarkan tab & kata kunci pencarian
   const filteredProducts = catalogData.filter((item) => {
     const matchCategory =
-      activeCategory === 'Semua produk' || item.filterGroup === activeCategory;
+      activeCategory === "Semua produk" || item.filterGroup === activeCategory;
     const matchSearch =
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.description.toLowerCase().includes(searchQuery.toLowerCase());
@@ -102,30 +117,27 @@ const Katalog = () => {
     setSearchQuery(searchInput);
   };
 
-  const [data , setData] = useState([])
+  const [data, setData] = useState([]);
   useEffect(() => {
-      
-      fetch("https://3mhwz4sv-8000.asse.devtunnels.ms/api/products/")
+    fetch("https://3mhwz4sv-8000.asse.devtunnels.ms/api/products/")
       .then((response) => {
-          if (!response.ok) {
-            throw new Error("Gagal mengambil data");
-          }
-          return response.json();
-        })
-  
-         .then((data) => {
-          setData(data);
-        })
-        .catch((error) => {
-          console.error("Error:", error);
-        }) 
-    },[])
-  
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data");
+        }
+        return response.json();
+      })
 
-    useEffect(()=> {
-      console.log(data)
-    },[data])
+      .then((data) => {
+        setData(data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }, []);
 
+  useEffect(() => {
+    console.log(data);
+  }, [data]);
 
   return (
     <main className="katalog-container">
@@ -147,8 +159,8 @@ const Katalog = () => {
 
           <div className="katalog-header-right">
             <p className="katalog-header-desc">
-              Temukan pilihan kusen, etalase, cermin, dan kitchen set. Setiap model
-              dapat disesuaikan dengan ukuran dan kebutuhan ruang Anda.
+              Temukan pilihan kusen, etalase, cermin, dan kitchen set. Setiap
+              model dapat disesuaikan dengan ukuran dan kebutuhan ruang Anda.
             </p>
             <span className="katalog-header-note">
               Dibuat sesuai ukuran. Dipasang dengan presisi.
@@ -165,7 +177,7 @@ const Katalog = () => {
             {categoryTabs.map((tab) => (
               <button
                 key={tab}
-                className={`tab-btn ${activeCategory === tab ? 'active' : ''}`}
+                className={`tab-btn ${activeCategory === tab ? "active" : ""}`}
                 onClick={() => setActiveCategory(tab)}
               >
                 {tab}
@@ -180,7 +192,7 @@ const Katalog = () => {
               value={searchInput}
               onChange={(e) => {
                 setSearchInput(e.target.value);
-                if (e.target.value === '') setSearchQuery('');
+                if (e.target.value === "") setSearchQuery("");
               }}
             />
             <button type="submit">Cari</button>
@@ -208,7 +220,8 @@ const Katalog = () => {
 
         {/* Catatan Bawah Grid */}
         <div className="katalog-grid-footnote">
-          Foto merupakan ilustrasi model. Detail material, warna, dan ukuran disesuaikan saat konsultasi.
+          Foto merupakan ilustrasi model. Detail material, warna, dan ukuran
+          disesuaikan saat konsultasi.
         </div>
       </section>
 
@@ -219,7 +232,8 @@ const Katalog = () => {
             Belum menemukan <br /> model yang pas?
           </h2>
           <p className="guide-desc">
-            Ceritakan kebutuhan Anda. Kami bantu menentukan model dan spesifikasi yang sesuai.
+            Ceritakan kebutuhan Anda. Kami bantu menentukan model dan
+            spesifikasi yang sesuai.
           </p>
         </div>
 
@@ -228,7 +242,10 @@ const Katalog = () => {
             <span className="guide-num">01</span>
             <div>
               <h3>Siapkan perkiraan ukuran</h3>
-              <p>Lebar, tinggi, dan foto area pemasangan membantu kami memahami kebutuhan Anda.</p>
+              <p>
+                Lebar, tinggi, dan foto area pemasangan membantu kami memahami
+                kebutuhan Anda.
+              </p>
             </div>
           </div>
 
@@ -236,7 +253,10 @@ const Katalog = () => {
             <span className="guide-num">02</span>
             <div>
               <h3>Pilih model dan material</h3>
-              <p>Diskusikan warna profil, jenis kaca, serta fungsi yang Anda inginkan.</p>
+              <p>
+                Diskusikan warna profil, jenis kaca, serta fungsi yang Anda
+                inginkan.
+              </p>
             </div>
           </div>
 
@@ -244,7 +264,10 @@ const Katalog = () => {
             <span className="guide-num">03</span>
             <div>
               <h3>Dapatkan penawaran yang sesuai</h3>
-              <p>Estimasi harga mengikuti ukuran, material, dan detail pengerjaan.</p>
+              <p>
+                Estimasi harga mengikuti ukuran, material, dan detail
+                pengerjaan.
+              </p>
             </div>
           </div>
         </div>

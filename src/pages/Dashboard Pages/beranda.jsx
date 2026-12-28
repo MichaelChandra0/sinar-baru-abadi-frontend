@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "./Beranda.css";
+import "./beranda.css";
 
 // Ikon Panah Diagonal (↗)
 const ArrowUpRight = () => (

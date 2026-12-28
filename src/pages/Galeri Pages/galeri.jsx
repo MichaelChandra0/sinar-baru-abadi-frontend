@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-import "./Galeri.css";
+import "./galeri.css";
 import GalleryCard from "../../component/galleryCard.jsx/gallerycard";
 
 const ArrowUpRight = () => (
