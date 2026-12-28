@@ -1,1084 +1,917 @@
-import React, { useState, useEffect } from 'react';
-import './KelolaKonten.css';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { clearAdminToken, requireAdminToken } from "../../auth/adminAuth";
+import { cloneAboutUsContent } from "../../data/aboutUsDefaults";
+import { cloneContactPageContent } from "../../data/contactPageDefaults";
+import AboutUsContentEditor from "./AboutUsContentEditor";
+import ContactContentEditor from "./ContactContentEditor";
+import "./KelolaKonten.css";
 
-// Sesuaikan Base URL API Backend Anda di sini
-// const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = "https://backend-sinar-baru-abadi.onrender.com/api";
+const API_ORIGIN = "https://backend-sinar-baru-abadi.onrender.com";
 
-const KelolaKonten = () => {
-  // Tab aktif default: 'Galeri' (Tanpa 'Semua halaman' dan 'Beranda')
-  const [activeTab, setActiveTab] = useState('Galeri');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(false);
+const CONTENT_SECTIONS = {
+  testimonials: {
+    label: "Galeri & testimoni",
+    shortLabel: "Galeri",
+    endpoint: "testimonials/",
+    fields: [
+      { name: "client_name", label: "Nama klien", required: true },
+      {
+        name: "project_category",
+        label: "Kategori proyek",
+        type: "select",
+        required: true,
+        options: ["Kusen Aluminium", "Etalase & Cermin", "Kitchen Set"],
+        defaultValue: "Kusen Aluminium",
+      },
+      { name: "location", label: "Lokasi", placeholder: "Contoh: Palembang" },
+      {
+        name: "review_text",
+        label: "Ulasan pelanggan",
+        type: "textarea",
+        required: true,
+        rows: 4,
+      },
+      {
+        name: "image",
+        label: "Foto proyek",
+        type: "file",
+        requiredOnCreate: true,
+      },
+    ],
+  },
+  products: {
+    label: "Katalog produk",
+    shortLabel: "Katalog",
+    endpoint: "products/",
+    fields: [
+      { name: "name", label: "Nama produk", required: true },
+      {
+        name: "category",
+        label: "Kategori",
+        type: "select",
+        required: true,
+        options: ["Kusen Aluminium", "Etalase & Cermin", "Kitchen Set"],
+        defaultValue: "Kusen Aluminium",
+      },
+      {
+        name: "estimated_price",
+        label: "Estimasi harga",
+        required: true,
+        placeholder: "Contoh: Rp 1.250.000 / unit",
+      },
+      {
+        name: "description",
+        label: "Deskripsi produk",
+        type: "textarea",
+        rows: 4,
+      },
+      {
+        name: "image",
+        label: "Foto produk",
+        type: "file",
+        requiredOnCreate: true,
+      },
+    ],
+  },
+  about: {
+    label: "Tentang kami",
+    shortLabel: "Tentang kami",
+    endpoint: "about-us/content",
+    singleDocument: true,
+    documentKey: "about-us",
+    documentFields: ["hero", "profile", "values", "quality", "services"],
+    fields: [],
+  },
+  contact: {
+    label: "Informasi kontak",
+    shortLabel: "Kontak",
+    endpoint: "contact-us/content",
+    singleDocument: true,
+    documentKey: "contact-us",
+    documentFields: ["workshop", "official", "preparation"],
+    fields: [],
+  },
+};
+
+const SECTION_KEYS = Object.keys(CONTENT_SECTIONS);
+const EMPTY_CONTENT = Object.fromEntries(SECTION_KEYS.map((key) => [key, []]));
+
+const makeEmptyForm = (sectionKey) => {
+  if (sectionKey === "about") return cloneAboutUsContent();
+  if (sectionKey === "contact") return cloneContactPageContent();
+
+  return Object.fromEntries(
+    CONTENT_SECTIONS[sectionKey].fields
+      .filter((field) => field.type !== "file")
+      .map((field) => [field.name, field.defaultValue || ""]),
+  );
+};
+
+const getApiError = async (response) => {
+  const responseText = await response.text();
+  if (!responseText) return `Permintaan gagal (${response.status}).`;
+
+  try {
+    const payload = JSON.parse(responseText);
+    if (typeof payload.detail === "string") return payload.detail;
+    if (Array.isArray(payload.detail)) {
+      return payload.detail.map((item) => item.msg).join(", ");
+    }
+  } catch {
+    return responseText;
+  }
+
+  return responseText;
+};
+
+const getItemTitle = (item, sectionKey) => {
+  if (sectionKey === "testimonials")
+    return item.client_name || "Testimoni tanpa nama";
+  if (sectionKey === "products") return item.name || "Produk tanpa nama";
+  if (sectionKey === "about") {
+    return item.hero?.title || item.profile?.title || "Profil Tentang Kami";
+  }
+  if (sectionKey === "contact") {
+    return item.workshop?.address || "Informasi Kontak";
+  }
+  return item.address || "Informasi kontak";
+};
+
+const getItemDescription = (item, sectionKey) => {
+  if (sectionKey === "testimonials") {
+    return [item.project_category, item.location, item.review_text]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  if (sectionKey === "products") {
+    return [item.category, item.estimated_price, item.description]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  if (sectionKey === "about") {
+    return (
+      item.profile?.paragraphs?.join(" ") || "Konten halaman Tentang Kami."
+    );
+  }
+  if (sectionKey === "contact") {
+    return [
+      item.official?.links
+        ?.map((link) => `${link.label}: ${link.value}`)
+        .join(" "),
+      item.workshop?.schedule
+        ?.map((schedule) => `${schedule.day} ${schedule.time}`)
+        .join(" "),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  return [item.phone, item.email, item.opening_hours]
+    .filter(Boolean)
+    .join(" · ");
+};
+
+const getImageUrl = (imageUrl) => {
+  if (!imageUrl) return "";
+  return imageUrl.startsWith("http") ? imageUrl : `${API_ORIGIN}${imageUrl}`;
+};
+
+const getSearchableText = (value) => {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "object") {
+    return Object.values(value).map(getSearchableText).join(" ");
+  }
+  return String(value);
+};
+
+const AdminPages = () => {
+  const navigate = useNavigate();
+  const formRef = useRef(null);
+  const [activeSection, setActiveSection] = useState("testimonials");
+  const [content, setContent] = useState(EMPTY_CONTENT);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadCount, setReloadCount] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [formMode, setFormMode] = useState("create");
+  const [formData, setFormData] = useState(() => makeEmptyForm("testimonials"));
   const [selectedFile, setSelectedFile] = useState(null);
-  const [datacatalog, setDataCatalog] = useState([])
-  const [datagaleri, setDataGallery] = useState([])
-
-  // ================= STATE DATA SESUAI SCHEMA API =================
-  // 1. Data Galeri (Array)
-
+  const [filePreview, setFilePreview] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
-    fetch("https://backend-sinar-baru-abadi.onrender.com/api/products/")
-      .then((response) => {
-          if (!response.ok) {
-            throw new Error("Gagal mengambil data");
-          }
-          return response.json();
-        })
-  
-         .then((data) => {
-          setDataCatalog(data);
-        })
-        .catch((error) => {
-          console.error("Error:", error);
-        }) 
-  }, [])
-  
+    const controller = new AbortController();
 
-    useEffect(() => {
-    fetch("https://backend-sinar-baru-abadi.onrender.com/api/testimonials")
-      .then((response) => {
-          if (!response.ok) {
-            throw new Error("Gagal mengambil data");
-          }
-          return response.json();
-        })
-  
-         .then((data) => {
-          setDataGallery(data);
-        })
-        .catch((error) => {
-          console.error("Error:", error);
-        }) 
-  }, [])
-  useEffect(()=>{
-    console.log(datacatalog)
-  },[datacatalog])
+    const loadContent = async () => {
+      setIsLoading(true);
+      setLoadError("");
 
-
-
-  const [galeriList, setGaleriList] = useState([
-    {
-      id: 1,
-      client_name: 'Bapak Hendra',
-      project_category: 'Kusen Aluminium',
-      location: 'Palembang',
-      review_text: 'Hasilnya rapi, pintu terasa ringan saat digeser. Ruang keluarga jadi jauh lebih terang.',
-      image_url: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=400&q=80',
-      created_at: '2026-12-12T14:28:54.849Z',
-    },
-    {
-      id: 2,
-      client_name: 'Ibu Sari',
-      project_category: 'Kitchen Set',
-      location: 'Ilir Timur II, Palembang',
-      review_text: 'Dapur tertata, aktivitas lebih nyaman dan bebas rayap.',
-      image_url: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80',
-      created_at: '2026-12-12T14:28:54.849Z',
-    },
-  ]);
-
-  // 2. Data Katalog (Array)
-  const [katalogList, setKatalogList] = useState([
-    {
-      id: 1,
-      name: 'Jendela geser aluminium',
-      category: 'Kusen Aluminium',
-      estimated_price: 'Rp 1.250.000 / unit',
-      description: 'Bukaan praktis untuk cahaya dan udara yang lebih leluasa.',
-      image_url: 'https://images.unsplash.com/photo-1503708928676-1cb796a0891e?auto=format&fit=crop&w=400&q=80',
-      created_at: '2026-12-12T14:25:27.640Z',
-    },
-    {
-      id: 2,
-      name: 'Pintu aluminium kaca',
-      category: 'Kusen Aluminium',
-      estimated_price: 'Rp 2.400.000 / unit',
-      description: 'Tampilan ringan dan modern untuk akses antar-ruang.',
-      image_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80',
-      created_at: '2026-12-12T14:25:27.640Z',
-    },
-  ]);
-
-  // 3. Data Tentang Kami (Single Object - Hanya Edit)
-  const [tentangData, setTentangData] = useState({
-    title: 'Mengenal kebutuhan Anda, merawat setiap detail.',
-    content:
-      'Sinar Baru Abadi adalah penyedia layanan aluminium dan kaca untuk hunian maupun tempat usaha. Kami melayani pembuatan dan pemasangan kusen, pintu, jendela, etalase, cermin, hingga kitchen set aluminium.',
-    image_url:
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=400&q=80',
-  });
-
-  // 4. Data Hubungi Kami (Single Object - Hanya Edit)
-  const [hubungiData, setHubungiData] = useState({
-    address: 'Jl. Sukatani I, 8 Ilir, Kec. Ilir Timur II, Kota Palembang, Sumatera Selatan 30961',
-    phone: '+62 813-7371-7888',
-    email: 'sinarbaruabadiplg@gmail.com',
-    whatsapp: '+62 813-7371-7888',
-    maps_url: 'https://maps.google.com/?q=Jl.+Sukatani+I,+8+Ilir,+Palembang',
-    opening_hours: 'Senin–Sabtu: 08.00–17.00 WIB | Minggu: Tutup',
-  });
-
-  // ================= STATE PANEL KANAN (FORM ADD / EDIT) =================
-  const [formMode, setFormMode] = useState('edit'); // 'add' | 'edit'
-  const [formData, setFormData] = useState({});
-  const [previewItem, setPreviewItem] = useState(null); // Modal "Lihat"
-
-  // Sinkronisasi form panel kanan saat pindah tab
-  useEffect(() => {
-    setSearchQuery('');
-    if (activeTab === 'Galeri') {
-      if (galeriList.length > 0) {
-        setFormMode('edit');
-        setFormData({ ...galeriList[0] });
-      } else {
-        handleOpenAddForm('Galeri');
-      }
-    } else if (activeTab === 'Katalog') {
-      if (katalogList.length > 0) {
-        setFormMode('edit');
-        setFormData({ ...katalogList[0] });
-      } else {
-        handleOpenAddForm('Katalog');
-      }
-    } else if (activeTab === 'Tentang kami') {
-      setFormMode('edit');
-      setFormData({ ...tentangData });
-    } else if (activeTab === 'Hubungi Kami') {
-      setFormMode('edit');
-      setFormData({ ...hubungiData });
-    }
-  }, [activeTab]);
-
-  // Contoh fungsi Fetch Data dari API Backend saat komponen dimuat
-  useEffect(() => {
-    const fetchAllData = async () => {
       try {
-        setLoading(true);
-        // Buka komentar di bawah ini jika endpoint BE sudah siap:
-        /*
-        const [resGaleri, resKatalog, resTentang, resHubungi] = await Promise.all([
-          fetch(`${API_BASE_URL}/galeri`).then((r) => r.json()),
-          fetch(`${API_BASE_URL}/katalog`).then((r) => r.json()),
-          fetch(`${API_BASE_URL}/tentang-kami`).then((r) => r.json()),
-          fetch(`${API_BASE_URL}/hubungi-kami`).then((r) => r.json()),
-        ]);
-        setGaleriList(resGaleri);
-        setKatalogList(resKatalog);
-        setTentangData(resTentang);
-        setHubungiData(resHubungi);
-        */
-      } catch (err) {
-        console.error('Gagal memuat data dari API:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAllData();
-  }, []);
-
-  // ================= HANDLER FORM & CRUD =================
-  const handleOpenAddForm = (targetTab = activeTab) => {
-    setFormMode('add');
-    if (targetTab === 'Galeri') {
-      setFormData({
-        client_name: '',
-        project_category: 'Kusen Aluminium',
-        location: '',
-        review_text: '',
-        image_url: '',
-      });
-    } else if (targetTab === 'Katalog') {
-      setFormData({
-        name: '',
-        category: 'Kusen Aluminium',
-        estimated_price: '',
-        description: '',
-        image_url: '',
-      });
-    }
-  };
-
-  const handleSelectEdit = (item) => {
-    setFormMode('edit');
-    setFormData({ ...item });
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  // Simpan Perubahan / Tambah Baru
-  const handleSubmitForm = async (e) => {
-    e.preventDefault();
-
-    try {
-      // 1. GALERI (POST / PUT)
-
-      if (activeTab === 'Galeri') {
-              let response;
-        if (formMode === 'add') {
-            const formData1 = new FormData();           
-            formData1.append("client_name", formData.client_name);
-            formData1.append("project_category", formData.project_category);
-            formData1.append("location", formData.location);
-            formData1.append("review_text", formData.review_text);
-            formData1.append("image", selectedFile); 
-
-        response = await fetch("https://backend-sinar-baru-abadi.onrender.com/api/testimonials",{
-             method: "POST",
-            headers: {
-            "Authorization": `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5NzE4MjE2NX0.bP3gRzo4FSFQ6lN4mWsgayNn6ioobP2pUUEFebxM7KM`
-            },
-            body: formData1
-        }
-        );
-
+        const entries = await Promise.all(
+          SECTION_KEYS.map(async (sectionKey) => {
+            const section = CONTENT_SECTIONS[sectionKey];
+            const response = await fetch(
+              `${API_BASE_URL}/${section.endpoint}`,
+              { signal: controller.signal },
+            );
             if (!response.ok) {
-            const error = await response.text();
-            throw new Error(error);
+              throw new Error(
+                `Gagal memuat ${section.label.toLowerCase()} (${response.status}).`,
+              );
             }
 
-            const result = await response.json();
+            const payload = await response.json();
+            if (section.singleDocument) {
+              const document = payload.content ?? payload;
+              if (
+                !document ||
+                typeof document !== "object" ||
+                Array.isArray(document)
+              ) {
+                throw new Error(
+                  `Format data ${section.label.toLowerCase()} tidak sesuai.`,
+                );
+              }
+              return [
+                sectionKey,
+                [{ id: section.documentKey || sectionKey, ...document }],
+              ];
+            }
+            if (!Array.isArray(payload)) {
+              throw new Error(
+                `Format data ${section.label.toLowerCase()} tidak sesuai.`,
+              );
+            }
+            return [sectionKey, payload];
+          }),
+        );
 
-            console.log(result);
-
-         
-        } else {
-      
-
-            const formData1 = new FormData();           
-            formData1.append("client_name", formData.client_name);
-            formData1.append("project_category", formData.project_category);
-            formData1.append("location", formData.location);
-            formData1.append("review_text", formData.review_text);
-            formData1.append("image", selectedFile); 
-            
-      response = await fetch( `https://backend-sinar-baru-abadi.onrender.com/api/testimonials/${formData.id}`, {
-        method: 'PUT',
-        headers: {
-            "Authorization": `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5NzE4MjE2NX0.bP3gRzo4FSFQ6lN4mWsgayNn6ioobP2pUUEFebxM7KM`
-        },
-        body: formData1,
-      });
+        setContent(Object.fromEntries(entries));
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Gagal memuat data admin:", error);
+          setLoadError(error.message || "Data admin gagal dimuat.");
         }
-          
-          
-         
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
+    };
 
+    loadContent();
+    return () => controller.abort();
+  }, [reloadCount]);
 
-
-      
-      // 2. KATALOG (POST / PUT)
-     else if (activeTab === 'Katalog') {
-  try {
-    let response;
-
-    if (formMode === 'add') {
-
-const formData1 = new FormData();
-
-formData1.append("name", formData.name);
-formData1.append("category", formData.category);
-formData1.append("estimated_price", formData.estimated_price);
-formData1.append("image", selectedFile); 
-formData1.append("description", formData.description);
-
-response = await fetch(
-  "https://backend-sinar-baru-abadi.onrender.com/api/products/",
-  {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5NzE4MDYwOH0.SCq1UyjyNZO8ejFjla2n30ZoAyethSijNfFjkoy2UeM`
+  useEffect(
+    () => () => {
+      if (filePreview.startsWith("blob:")) URL.revokeObjectURL(filePreview);
     },
-    body: formData1
-  }
-);
+    [filePreview],
+  );
 
-    if (!response.ok) {
-    const error = await response.text();
-    throw new Error(error);
-    }
-
-    const result = await response.json();
-
-    console.log(result);
-
-    } else {
-
-        
-const formData2 = new FormData();
-
-formData2.append("name", "dapur");
-formData2.append("category", "Pintu");
-formData2.append("estimated_price", "Rp 2.500.000");
-formData2.append("image", selectedFile); 
-formData2.append("description", "Pintu kayu jati");
-      response = await fetch( `https://backend-sinar-baru-abadi.onrender.com/api/products/${formData.id}`, {
-        method: 'PUT',
-        headers: {
-            "Authorization": `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5NzE4MDYwOH0.SCq1UyjyNZO8ejFjla2n30ZoAyethSijNfFjkoy2UeM`
-        },
-        body: formData2,
-      });
-    }
-
-    if (!response.ok) {
-      throw new Error('Gagal menyimpan katalog');
-    }
-
-    alert(
-      formMode === 'add'
-        ? 'Katalog berhasil ditambahkan!'
-        : 'Perubahan Katalog berhasil disimpan!'
+  const currentSection = CONTENT_SECTIONS[activeSection];
+  const currentItems = content[activeSection];
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return currentItems;
+    return currentItems.filter((item) =>
+      getSearchableText(item).toLowerCase().includes(query),
     );
+  }, [currentItems, searchQuery]);
+  const hasUnsavedChanges = useMemo(() => {
+    if (selectedFile) return true;
+    if (formMode === "edit") {
+      const originalItem = currentItems.find((item) => item.id === formData.id);
+      if (!originalItem && isLoading) return false;
+      if (!originalItem) return true;
+      const editableOriginal = { ...originalItem };
+      const editableFormData = { ...formData };
+      delete editableOriginal.id;
+      delete editableFormData.id;
+      return (
+        JSON.stringify(editableFormData) !== JSON.stringify(editableOriginal)
+      );
+    }
 
- 
-    const refresh = await fetch(`https://backend-sinar-baru-abadi.onrender.com/api/products/`);
-    const data = await refresh.json();
+    return Object.entries(makeEmptyForm(activeSection)).some(
+      ([fieldName, initialValue]) =>
+        (formData[fieldName] || "") !== initialValue,
+    );
+  }, [
+    activeSection,
+    currentItems,
+    formData,
+    formMode,
+    isLoading,
+    selectedFile,
+  ]);
 
-    setDataCatalog(data);
+  const confirmDiscardChanges = () =>
+    !hasUnsavedChanges ||
+    window.confirm("Perubahan belum disimpan. Buang perubahan ini?");
 
-  } catch (error) {
-    console.error('Error:', error);
-    alert(error.message);
-  }
-}
+  const handleSectionChange = (sectionKey) => {
+    if (sectionKey === activeSection || !confirmDiscardChanges()) return;
+    setActiveSection(sectionKey);
+    setSearchQuery("");
+    const section = CONTENT_SECTIONS[sectionKey];
+    const sectionDocument = content[sectionKey][0];
+    setFormMode(section.singleDocument ? "edit" : "create");
+    setFormData(
+      section.singleDocument
+        ? sectionDocument || makeEmptyForm(sectionKey)
+        : makeEmptyForm(sectionKey),
+    );
+    setSelectedFile(null);
+    setFilePreview("");
+    setFeedback(null);
+  };
 
-      // 3. TENTANG KAMI (Hanya PUT)
-      else if (activeTab === 'Tentang kami') {
-        // API CALL: PUT `${API_BASE_URL}/tentang-kami`
-        setTentangData({ ...formData });
-        alert('Informasi Tentang Kami berhasil diperbarui!');
-      }
+  const startCreate = (skipConfirmation = false) => {
+    if (!skipConfirmation && !confirmDiscardChanges()) return;
+    if (currentSection.singleDocument) {
+      const currentDocument = currentItems[0] || makeEmptyForm(activeSection);
+      setFormMode("edit");
+      setFormData({ ...currentDocument });
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    setFormMode("create");
+    setFormData(makeEmptyForm(activeSection));
+    setSelectedFile(null);
+    setFilePreview("");
+    setFeedback(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-      // 4. HUBUNGI KAMI (Hanya PUT)
-      else if (activeTab === 'Hubungi Kami') {
-        // API CALL: PUT `${API_BASE_URL}/hubungi-kami`
-        setHubungiData({ ...formData });
-        alert('Informasi Hubungi Kami berhasil diperbarui!');
-      }
+  const startEdit = (item) => {
+    if (!confirmDiscardChanges()) return;
+    setFormMode("edit");
+    setFormData({ ...item });
+    setSelectedFile(null);
+    setFilePreview("");
+    setFeedback(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleLogout = () => {
+    clearAdminToken();
+    navigate("/admin/login", { replace: true });
+  };
+
+  const getCurrentAdminToken = () => {
+    try {
+      return requireAdminToken();
     } catch (error) {
-      console.error('Error menyimpan data:', error);
-      alert('Terjadi kesalahan saat menyimpan data.');
+      navigate("/admin/login", { replace: true });
+      throw error;
     }
   };
 
-  // Hapus Konten (Khusus Galeri & Katalog)
-  const handleDelete = async (id) => {
-        if (!window.confirm('Yakin ingin menghapus konten ini?')) return;
+  const handleUnauthorizedResponse = (response) => {
+    if (response.status !== 401) return;
+    clearAdminToken();
+    navigate("/admin/login", { replace: true });
+    throw new Error("Sesi admin berakhir. Silakan masuk kembali.");
+  };
 
-        if (activeTab === 'Galeri') {
-                try {
-                const response = await fetch(
-                `https://backend-sinar-baru-abadi.onrender.com/api/testimonials/${id}`,
-                {
-                    method: "DELETE",
-                    headers: {
-                    "Authorization": `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5NzE4MjE2NX0.bP3gRzo4FSFQ6lN4mWsgayNn6ioobP2pUUEFebxM7KM`
-                    }
-                }
-                );
+  const handleFieldChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((previous) => ({ ...previous, [name]: value }));
+  };
 
-                if (!response.ok) {
-                const error = await response.text();
-                throw new Error(error || "Gagal menghapus galeri");
-                }
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    setSelectedFile(file);
+    setFilePreview(file ? URL.createObjectURL(file) : "");
+  };
 
-                // Ambil response jika tersedia
-                const hasil = await response.text();
+  const handleSave = async (event) => {
+    event.preventDefault();
+    setIsSaving(true);
+    setFeedback(null);
 
-                // Update tampilan React
-                const updated = datagaleri.filter(
-                (item) => item.id !== id
-                );
+    try {
+      const token = getCurrentAdminToken();
+      const isMultipart =
+        !currentSection.singleDocument &&
+        currentSection.fields.some((field) => field.type === "file");
+      const body = isMultipart
+        ? new FormData()
+        : currentSection.singleDocument
+          ? Object.fromEntries(
+              currentSection.documentFields.map((key) => [key, formData[key]]),
+            )
+          : {};
 
-                setGaleriList(updated);
+      currentSection.fields.forEach((field) => {
+        if (field.type === "file") {
+          if (selectedFile) body.append(field.name, selectedFile);
+        } else if (isMultipart) {
+          body.append(field.name, formData[field.name] ?? "");
+        } else {
+          body[field.name] = formData[field.name] ?? "";
+        }
+      });
 
-                alert("Galeri berhasil dihapus!");
+      const method = currentSection.singleDocument
+        ? "PUT"
+        : formMode === "create"
+          ? "POST"
+          : "PUT";
+      const itemPath =
+        currentSection.singleDocument || formMode === "create"
+          ? ""
+          : `${formData.id}`;
+      const response = await fetch(
+        `${API_BASE_URL}/${currentSection.endpoint}${itemPath}`,
+        {
+          method,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(!isMultipart && { "Content-Type": "application/json" }),
+          },
+          body: isMultipart ? body : JSON.stringify(body),
+        },
+      );
 
-                console.log("Response Backend:", hasil);
+      handleUnauthorizedResponse(response);
+      if (!response.ok) {
+        throw new Error(await getApiError(response));
+      }
 
+      const successMessage =
+        !currentSection.singleDocument && formMode === "create"
+          ? `${currentSection.label} berhasil ditambahkan.`
+          : `${currentSection.label} berhasil diperbarui.`;
+      setFeedback({ type: "success", message: successMessage });
+      if (!currentSection.singleDocument) {
+        setFormMode("create");
+        setFormData(makeEmptyForm(activeSection));
+      }
+      setSelectedFile(null);
+      setFilePreview("");
+      setReloadCount((count) => count + 1);
     } catch (error) {
-        console.error("Error:", error);
-        alert(error.message);
-    }
-    } else if (activeTab === 'Katalog') {
-       try {
-                const response = await fetch(
-                `https://backend-sinar-baru-abadi.onrender.com/api/products/${id}`,
-                {
-                    method: "DELETE",
-                    headers: {
-                    "Authorization": `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5NzE4MjE2NX0.bP3gRzo4FSFQ6lN4mWsgayNn6ioobP2pUUEFebxM7KM`
-                    }
-                }
-                );
-
-                if (!response.ok) {
-                const error = await response.text();
-                throw new Error(error || "Gagal menghapus galeri");
-                }
-
-                // Ambil response jika tersedia
-                const hasil = await response.text();
-
-                // Update tampilan React
-                const updated = datagaleri.filter(
-                (item) => item.id !== id
-                );
-
-                setGaleriList(updated);
-
-                alert("Galeri berhasil dihapus!");
-
-                console.log("Response Backend:", hasil);
-
-    } catch (error) {
-        console.error("Error:", error);
-        alert(error.message);
-    }
+      console.error("Gagal menyimpan konten admin:", error);
+      setFeedback({
+        type: "error",
+        message: error.message || "Konten gagal disimpan. Coba lagi.",
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  // Filter Pencarian untuk Tabel Kiri
-  const filteredGaleri = galeriList.filter(
-    (item) =>
-      item.client_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.review_text.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.project_category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const handleDelete = async (item) => {
+    const itemTitle = getItemTitle(item, activeSection);
+    if (
+      !window.confirm(
+        `Hapus "${itemTitle}"? Tindakan ini tidak dapat dibatalkan.`,
+      )
+    ) {
+      return;
+    }
 
-  const filteredKatalog = katalogList.filter(
-    (item) =>
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+    setDeletingId(item.id);
+    setFeedback(null);
+    try {
+      const token = getCurrentAdminToken();
+      const response = await fetch(
+        `${API_BASE_URL}/${currentSection.endpoint}${item.id}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      handleUnauthorizedResponse(response);
+      if (!response.ok) {
+        throw new Error(await getApiError(response));
+      }
 
-  // Cek apakah tab aktif mendukung Tambah & Hapus
-  const isCrudTab = activeTab === 'Galeri' || activeTab === 'Katalog';
+      setContent((previous) => ({
+        ...previous,
+        [activeSection]: previous[activeSection].filter(
+          (record) => record.id !== item.id,
+        ),
+      }));
+      if (formMode === "edit" && formData.id === item.id) {
+        setFormMode("create");
+        setFormData(makeEmptyForm(activeSection));
+        setSelectedFile(null);
+        setFilePreview("");
+      }
+      setFeedback({
+        type: "success",
+        message: `${currentSection.label} berhasil dihapus.`,
+      });
+    } catch (error) {
+      console.error("Gagal menghapus konten admin:", error);
+      setFeedback({
+        type: "error",
+        message: error.message || "Konten gagal dihapus. Coba lagi.",
+      });
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleCancel = () => {
+    if (!confirmDiscardChanges()) return;
+    if (formMode === "edit") {
+      const selectedItem = currentItems.find((item) => item.id === formData.id);
+      if (selectedItem) {
+        setFormData({ ...selectedItem });
+        setSelectedFile(null);
+        setFilePreview("");
+        setFeedback(null);
+        return;
+      }
+    }
+    startCreate(true);
+  };
+
+  const imagePreview =
+    filePreview ||
+    getImageUrl(
+      activeSection === "about"
+        ? formData.profile?.image_url
+        : formData.image_url,
+    ) ||
+    "";
 
   return (
     <div className="admin-wrapper">
-      {/* ================= TOP ADMIN BAR ================= */}
       <header className="admin-topbar">
-        <span className="topbar-left">PENGELOLAAN KONTEN SITUS</span>
-        <div className="topbar-right">
+        <div>
+          <span className="topbar-eyebrow">RUANG KERJA</span>
+          <span className="topbar-title">Sinar Baru Abadi</span>
+        </div>
+        <div className="topbar-actions">
           <span className="admin-role">Super Admin</span>
-          <span className="admin-access">Akses penuh</span>
+          <button
+            type="button"
+            className="admin-logout-button"
+            onClick={handleLogout}
+          >
+            Keluar
+          </button>
         </div>
       </header>
 
-      {/* ================= PAGE HEADER ================= */}
-      <section className="admin-header">
-        <div className="admin-breadcrumb">
-          <span>SITUS</span>
-          <span>/</span>
-          <span className="active-crumb">{activeTab.toUpperCase()}</span>
-        </div>
-
-        <div className="admin-title-row">
+      <main className="admin-main">
+        <section className="admin-intro">
           <div>
+            <div className="admin-breadcrumb">
+              <span>ADMIN</span>
+              <span aria-hidden="true">/</span>
+              <span className="active-crumb">{currentSection.shortLabel}</span>
+            </div>
             <h1 className="admin-page-title">Kelola konten situs</h1>
             <p className="admin-page-subtitle">
-              Kelola isi halaman, proyek galeri, dan produk katalog dari satu tempat.
+              Atur galeri, produk, profil, dan informasi kontak dari satu
+              tempat.
             </p>
           </div>
+          <button
+            type="button"
+            className="btn-admin-dark"
+            onClick={() =>
+              currentSection.singleDocument
+                ? startEdit(currentItems[0] || makeEmptyForm(activeSection))
+                : startCreate()
+            }
+          >
+            {currentSection.singleDocument ? (
+              "Edit halaman"
+            ) : (
+              <>
+                <span aria-hidden="true">+</span> Tambah konten
+              </>
+            )}
+          </button>
+        </section>
 
-          {/* Tombol + Tambah konten HANYA tampil di tab Galeri dan Katalog */}
-          {isCrudTab && (
+        <nav className="admin-tabs-bar" aria-label="Pilih halaman konten">
+          {SECTION_KEYS.map((sectionKey) => (
             <button
+              key={sectionKey}
               type="button"
-              className="btn-admin-dark"
-              onClick={() => handleOpenAddForm(activeTab)}
+              className={`admin-tab-btn ${activeSection === sectionKey ? "active" : ""}`}
+              aria-current={activeSection === sectionKey ? "page" : undefined}
+              onClick={() => handleSectionChange(sectionKey)}
             >
-              + Tambah konten
-            </button>
-          )}
-        </div>
-
-        {/* ================= NAVIGATION TABS (TANPA SEMUA HALAMAN & BERANDA) ================= */}
-        <nav className="admin-tabs-bar">
-          {['Galeri', 'Katalog', 'Tentang kami', 'Hubungi Kami'].map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              className={`admin-tab-btn ${activeTab === tab ? 'active' : ''}`}
-              onClick={() => setActiveTab(tab)}
-            >
-              {tab}
+              <span>{CONTENT_SECTIONS[sectionKey].shortLabel}</span>
+              <span className="admin-tab-count">
+                {content[sectionKey].length}
+              </span>
             </button>
           ))}
         </nav>
-      </section>
 
-      {/* ================= MAIN 2-COLUMN WORKSPACE ================= */}
-      <section className="admin-workspace">
-        {/* KOLOM KIRI: DAFTAR KONTEN */}
-        <div className="admin-card-panel">
-          <div className="panel-header-flex">
-            <div>
-              <h2 className="panel-title">Konten situs</h2>
+        {feedback && (
+          <div
+            className={`admin-feedback ${feedback.type}`}
+            role={feedback.type === "error" ? "alert" : "status"}
+          >
+            <span>{feedback.message}</span>
+            <button
+              type="button"
+              aria-label="Tutup pesan"
+              onClick={() => setFeedback(null)}
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        <section className="admin-workspace">
+          <div className="admin-panel content-panel">
+            <div className="panel-header-flex">
+              <div>
+                <h2 className="panel-title">{currentSection.label}</h2>
+                <p className="panel-subtitle">
+                  {currentItems.length} item tersimpan
+                </p>
+              </div>
+              <label className="admin-search-input">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  placeholder="Cari konten..."
+                  aria-label={`Cari ${currentSection.label.toLowerCase()}`}
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                />
+              </label>
+            </div>
+
+            {loadError && (
+              <div className="admin-load-error" role="alert">
+                <p>{loadError}</p>
+                <button
+                  type="button"
+                  className="btn-admin-outline"
+                  onClick={() => setReloadCount((count) => count + 1)}
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Memuat..." : "Coba muat ulang"}
+                </button>
+              </div>
+            )}
+
+            <div className="content-list" aria-live="polite">
+              {isLoading ? (
+                <div className="list-state" role="status">
+                  Memuat konten...
+                </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="list-state">
+                  <span className="empty-state-icon" aria-hidden="true">
+                    ＋
+                  </span>
+                  <strong>
+                    {searchQuery
+                      ? "Konten tidak ditemukan"
+                      : "Belum ada konten"}
+                  </strong>
+                  <span>
+                    {searchQuery
+                      ? "Coba kata kunci lain atau hapus pencarian."
+                      : "Mulai dengan menambahkan konten pertama."}
+                  </span>
+                  {!searchQuery && !currentSection.singleDocument && (
+                    <button
+                      type="button"
+                      className="empty-add-button"
+                      onClick={startCreate}
+                    >
+                      Tambah konten
+                    </button>
+                  )}
+                </div>
+              ) : (
+                filteredItems.map((item) => {
+                  const imageUrl = getImageUrl(item.image_url);
+                  const isSelected =
+                    formMode === "edit" && formData.id === item.id;
+                  return (
+                    <article
+                      className={`content-row ${isSelected ? "selected-row" : ""}`}
+                      key={item.id}
+                    >
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt=""
+                          className="content-thumb"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span
+                          className="content-thumb content-initial"
+                          aria-hidden="true"
+                        >
+                          {getItemTitle(item, activeSection).slice(0, 1)}
+                        </span>
+                      )}
+                      <div className="content-copy">
+                        <h3 className="content-main-text">
+                          {getItemTitle(item, activeSection)}
+                        </h3>
+                        <p className="content-sub-text">
+                          {getItemDescription(item, activeSection)}
+                        </p>
+                      </div>
+                      <div className="content-actions">
+                        <button
+                          type="button"
+                          className="act-btn"
+                          aria-label={`Edit ${getItemTitle(item, activeSection)}`}
+                          onClick={() => startEdit(item)}
+                        >
+                          Edit
+                        </button>
+                        {!currentSection.singleDocument && (
+                          <button
+                            type="button"
+                            className="act-btn act-delete"
+                            aria-label={`Hapus ${getItemTitle(item, activeSection)}`}
+                            disabled={deletingId === item.id}
+                            onClick={() => handleDelete(item)}
+                          >
+                            {deletingId === item.id ? "Menghapus..." : "Hapus"}
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="panel-footer-info">
+              <span>
+                Menampilkan {filteredItems.length} dari {currentItems.length}{" "}
+                item
+              </span>
+              <button
+                type="button"
+                className="refresh-button"
+                onClick={() => setReloadCount((count) => count + 1)}
+                disabled={isLoading}
+              >
+                {isLoading ? "Memuat..." : "Segarkan"}
+              </button>
+            </div>
+          </div>
+
+          <section className="admin-panel editor-panel" ref={formRef}>
+            <div className="edit-panel-header">
+              <span className="editor-eyebrow">
+                {formMode === "create" ? "KONTEN BARU" : "SEDANG MENGEDIT"}
+              </span>
+              {hasUnsavedChanges && (
+                <span className="unsaved-indicator">
+                  Perubahan belum disimpan
+                </span>
+              )}
+              <h2 className="panel-title">
+                {formMode === "create" ? "Tambah konten" : "Edit konten"}
+              </h2>
               <p className="panel-subtitle">
-                {isCrudTab
-                  ? `Daftar konten pada halaman ${activeTab}`
-                  : `Data utama halaman ${activeTab} (hanya edit)`}
+                {formMode === "create"
+                  ? `Isi detail untuk menambahkan ${currentSection.label.toLowerCase()}.`
+                  : `Perbarui informasi ${getItemTitle(formData, activeSection)}.`}
               </p>
             </div>
 
-            {isCrudTab && (
-              <div className="admin-search-input">
-                <span className="search-icon">⌕</span>
-                <input
-                  type="text"
-                  placeholder="Cari judul atau isi konten..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+            <form className="admin-form" onSubmit={handleSave}>
+              {activeSection === "about" ? (
+                <AboutUsContentEditor
+                  content={formData}
+                  onChange={setFormData}
                 />
-              </div>
-            )}
-          </div>
-
-          {/* TABEL KONTEN */}
-          <div className="admin-table-container">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>KONTEN</th>
-                  <th>HALAMAN</th>
-                  <th>JENIS</th>
-                  <th>AKSI</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading && (
-                  <tr>
-                    <td colSpan="4" className="table-empty">
-                      Memuat data...
-                    </td>
-                  </tr>
-                )}
-
-                {/* 1. TABEL GALERI */}
-                {!loading &&
-                  activeTab === 'Galeri' &&
-                  datagaleri.map((item) => (
-                    <tr
-                      key={item.id}
-                      className={
-                        formMode === 'edit' && formData.id === item.id ? 'selected-row' : ''
-                      }
-                    >
-                      <td>
-                        <div className="content-cell">
-                          <img
-                            src={`https://backend-sinar-baru-abadi.onrender.com${item.image_url}`}
-                            alt={item.client_name}
-                            className="content-thumb"
-                          />
-                          <div>
-                            <div className="content-main-text">
-                              {item.client_name} — {item.location}
-                            </div>
-                            <div className="content-sub-text">
-                              {item.review_text.slice(0, 48)}...
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="td-muted">Galeri</td>
-                      <td className="td-muted">{item.project_category}</td>
-                      <td>
-                        <div className="action-links">
-                          <button
-                            type="button"
-                            className="act-btn"
-                            onClick={() => setPreviewItem({ type: 'Galeri', data: item })}
-                          >
-                            Lihat
-                          </button>
-                          <button
-                            type="button"
-                            className="act-btn"
-                            onClick={() => handleSelectEdit(item)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="act-btn act-delete"
-                            onClick={() => handleDelete(item.id)}
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-
-                {/* 2. TABEL KATALOG */}
-                {!loading &&
-                  activeTab === 'Katalog' &&
-                  datacatalog.map((item) => (
-                    <tr
-                      key={item.id}
-                      className={
-                        formMode === 'edit' && formData.id === item.id ? 'selected-row' : ''
-                      }
-                    >
-                      <td>
-                        <div className="content-cell">
-                          <img
-                            src={`https://backend-sinar-baru-abadi.onrender.com${item.image_url}`}
-                            alt={item.name}
-                            className="content-thumb"
-                          />
-                          <div>
-                            <div className="content-main-text">{item.name}</div>
-                            <div className="content-sub-text">{item.estimated_price}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="td-muted">Katalog</td>
-                      <td className="td-muted">{item.category}</td>
-                      <td>
-                        <div className="action-links">
-                          <button
-                            type="button"
-                            className="act-btn"
-                            onClick={() => setPreviewItem({ type: 'Katalog', data: item })}
-                          >
-                            Lihat
-                          </button>
-                          <button
-                            type="button"
-                            className="act-btn"
-                            onClick={() => handleSelectEdit(item)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="act-btn act-delete"
-                            onClick={() => handleDelete(item.id)}
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-
-                {/* 3. BARIS TENTANG KAMI (HANYA EDIT & LIHAT) */}
-                {!loading && activeTab === 'Tentang kami' && (
-                  <tr className="selected-row">
-                    <td>
-                      <div className="content-cell">
-                        <img
-                          src={tentangData.image_url || 'https://via.placeholder.com/48'}
-                          alt={tentangData.title}
-                          className="content-thumb"
+              ) : activeSection === "contact" ? (
+                <ContactContentEditor
+                  content={formData}
+                  onChange={setFormData}
+                />
+              ) : (
+                currentSection.fields.map((field) => {
+                  if (field.type === "file") {
+                    return (
+                      <div className="form-group" key={field.name}>
+                        <label htmlFor={`field-${field.name}`}>
+                          {field.label}
+                        </label>
+                        <input
+                          id={`field-${field.name}`}
+                          name={field.name}
+                          type="file"
+                          accept="image/*"
+                          required={
+                            formMode === "create" && field.requiredOnCreate
+                          }
+                          onChange={handleFileChange}
                         />
-                        <div>
-                          <div className="content-main-text">{tentangData.title}</div>
-                          <div className="content-sub-text">
-                            {tentangData.content.slice(0, 50)}...
-                          </div>
-                        </div>
+                        {formMode === "edit" && (
+                          <small className="field-hint">
+                            Pilih file baru hanya jika ingin mengganti foto.
+                          </small>
+                        )}
                       </div>
-                    </td>
-                    <td className="td-muted">Tentang kami</td>
-                    <td className="td-muted">Profil toko</td>
-                    <td>
-                      <div className="action-links">
-                        <button
-                          type="button"
-                          className="act-btn"
-                          onClick={() =>
-                            setPreviewItem({ type: 'Tentang kami', data: tentangData })
-                          }
-                        >
-                          Lihat
-                        </button>
-                        <button
-                          type="button"
-                          className="act-btn"
-                          onClick={() => handleSelectEdit(tentangData)}
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )}
+                    );
+                  }
 
-                {/* 4. BARIS HUBUNGI KAMI (HANYA EDIT & LIHAT) */}
-                {!loading && activeTab === 'Hubungi Kami' && (
-                  <tr className="selected-row">
-                    <td>
-                      <div className="content-cell">
-                        <div className="content-icon-box">⌖</div>
-                        <div>
-                          <div className="content-main-text">Temukan kami di sini.</div>
-                          <div className="content-sub-text">
-                            {hubungiData.address.slice(0, 48)}...
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="td-muted">Hubungi Kami</td>
-                    <td className="td-muted">Informasi</td>
-                    <td>
-                      <div className="action-links">
-                        <button
-                          type="button"
-                          className="act-btn"
-                          onClick={() =>
-                            setPreviewItem({ type: 'Hubungi Kami', data: hubungiData })
-                          }
-                        >
-                          Lihat
-                        </button>
-                        <button
-                          type="button"
-                          className="act-btn"
-                          onClick={() => handleSelectEdit(hubungiData)}
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                  const commonProps = {
+                    id: `field-${field.name}`,
+                    name: field.name,
+                    value: formData[field.name] || "",
+                    onChange: handleFieldChange,
+                    required: Boolean(field.required),
+                    placeholder: field.placeholder || "",
+                  };
+                  const selectOptions =
+                    field.type === "select" &&
+                    formData[field.name] &&
+                    !field.options.includes(formData[field.name])
+                      ? [formData[field.name], ...field.options]
+                      : field.options;
 
-          <div className="panel-footer-info">
-            <span>
-              {activeTab === 'Galeri' && `Menampilkan ${filteredGaleri.length} konten galeri`}
-              {activeTab === 'Katalog' && `Menampilkan ${filteredKatalog.length} produk katalog`}
-              {activeTab === 'Tentang kami' && 'Menampilkan 1 profil halaman Tentang kami'}
-              {activeTab === 'Hubungi Kami' && 'Menampilkan 1 informasi kontak & workshop'}
-            </span>
-            <span className="page-number">1</span>
-          </div>
-        </div>
-
-        {/* KOLOM KANAN: FORM TAMBAH / EDIT KONTEN */}
-        <div className="admin-card-panel">
-          <div className="edit-panel-header">
-            <h2 className="panel-title">
-              {formMode === 'add' ? `Tambah konten ${activeTab}` : 'Edit konten'}
-            </h2>
-            <p className="panel-subtitle">
-              {formMode === 'add'
-                ? `Isi form di bawah untuk menambahkan data ${activeTab} baru`
-                : `Konten terpilih: halaman ${activeTab}`}
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmitForm} className="admin-form">
-            {/* FORM UNTUK GALERI */}
-            {activeTab === 'Galeri' && (
-              <>
-                <div className="form-group">
-                  <label>Nama Klien (client_name)</label>
-                  <input
-                    type="text"
-                    name="client_name"
-                    value={formData.client_name || ''}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: Bapak Hendra"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Kategori Proyek (project_category)</label>
-                  <select
-                    name="project_category"
-                    value={formData.project_category || 'Kusen Aluminium'}
-                    onChange={handleInputChange}
-                  >
-                    <option value="Kusen Aluminium">Kusen Aluminium</option>
-                    <option value="Etalase & Cermin">Etalase & Cermin</option>
-                    <option value="Kitchen Set">Kitchen Set</option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Lokasi Proyek (location)</label>
-                  <input
-                    type="text"
-                    name="location"
-                    value={formData.location || ''}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: Palembang"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Ulasan / Cerita Pengerjaan (review_text)</label>
-                  <textarea
-                    name="review_text"
-                    rows="4"
-                    value={formData.review_text || ''}
-                    onChange={handleInputChange}
-                    placeholder="Tulis testimoni atau deskripsi hasil pengerjaan..."
-                    required
-                  />
-                </div>
-
-                
-             <div className="form-group">
-                <label>Upload Gambar Produk</label>
-                <input
-                    type="file"
-                    name="image"
-                    accept="image/*"
-                    onChange={(e) => setSelectedFile(e.target.files[0])}
-                    required={formMode === 'add'}
-                />
-                  
-                 
-                </div>
-              </>
-            )}
-
-            {/* FORM UNTUK KATALOG */}
-            {activeTab === 'Katalog' && (
-              <>
-                <div className="form-group">
-                  <label>Nama Produk (name)</label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name || ''}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: Jendela geser aluminium"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Kategori (category)</label>
-                  <select
-                    name="category"
-                    value={formData.category || 'Kusen Aluminium'}
-                    onChange={handleInputChange}
-                  >
-                    <option value="Kusen Aluminium">Kusen Aluminium</option>
-                    <option value="Etalase & Cermin">Etalase & Cermin</option>
-                    <option value="Kitchen Set">Kitchen Set</option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Estimasi Harga (estimated_price)</label>
-                  <input
-                    type="text"
-                    name="estimated_price"
-                    value={formData.estimated_price || ''}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: Rp 1.250.000 / unit"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Deskripsi Produk (description)</label>
-                  <textarea
-                    name="description"
-                    rows="4"
-                    value={formData.description || ''}
-                    onChange={handleInputChange}
-                    placeholder="Deskripsi singkat spesifikasi produk..."
-                    required
-                  />
-                </div>
-
-             <div className="form-group">
-                <label>Upload Gambar Produk</label>
-                <input
-                    type="file"
-                    name="image"
-                    accept="image/*"
-                    onChange={(e) => setSelectedFile(e.target.files[0])}
-                    required={formMode === 'add'}
-                />
-            </div>
-              </>
-            )}
-
-            {/* FORM UNTUK TENTANG KAMI (HANYA EDIT) */}
-            {activeTab === 'Tentang kami' && (
-              <>
-                <div className="form-group">
-                  <label>Judul Profil (title)</label>
-                  <input
-                    type="text"
-                    name="title"
-                    value={formData.title || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Isi Konten Profil (content)</label>
-                  <textarea
-                    name="content"
-                    rows="5"
-                    value={formData.content || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>URL Gambar Profil (image_url)</label>
-                  <input
-                    type="text"
-                    name="image_url"
-                    value={formData.image_url || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                  {formData.image_url && (
-                    <div className="form-image-preview">
-                      <img src={formData.image_url} alt="Preview Tentang Kami" />
-                      <div>
-                        <span>Gambar halaman Tentang kami</span>
-                        <small>Ubah URL di atas untuk mengganti gambar</small>
-                      </div>
+                  return (
+                    <div className="form-group" key={field.name}>
+                      <label htmlFor={commonProps.id}>
+                        {field.label}
+                        {!field.required && (
+                          <span className="optional-label"> · Opsional</span>
+                        )}
+                      </label>
+                      {field.type === "select" ? (
+                        <select {...commonProps}>
+                          {selectOptions.map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                      ) : field.type === "textarea" ? (
+                        <textarea rows={field.rows || 4} {...commonProps} />
+                      ) : (
+                        <input
+                          type={field.type || "text"}
+                          autoComplete="off"
+                          {...commonProps}
+                        />
+                      )}
                     </div>
-                  )}
+                  );
+                })
+              )}
+
+              {imagePreview && (
+                <div className="form-image-preview">
+                  <img src={imagePreview} alt="Pratinjau gambar konten" />
+                  <span>
+                    {selectedFile ? selectedFile.name : "Foto yang tersimpan"}
+                  </span>
                 </div>
-              </>
-            )}
+              )}
 
-            {/* FORM UNTUK HUBUNGI KAMI (HANYA EDIT) */}
-            {activeTab === 'Hubungi Kami' && (
-              <>
-                <div className="form-group">
-                  <label>Alamat Workshop (address)</label>
-                  <textarea
-                    name="address"
-                    rows="2"
-                    value={formData.address || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="btn-admin-outline"
+                  onClick={handleCancel}
+                  disabled={isSaving}
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="btn-admin-dark btn-submit-wide"
+                  disabled={isSaving || isLoading}
+                >
+                  {isSaving
+                    ? "Menyimpan..."
+                    : formMode === "create"
+                      ? "Simpan konten"
+                      : "Simpan perubahan"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </section>
+      </main>
 
-                <div className="form-group">
-                  <label>Nomor Telepon (phone)</label>
-                  <input
-                    type="text"
-                    name="phone"
-                    value={formData.phone || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Nomor WhatsApp (whatsapp)</label>
-                  <input
-                    type="text"
-                    name="whatsapp"
-                    value={formData.whatsapp || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Email Resmi (email)</label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Jam Operasional (opening_hours)</label>
-                  <input
-                    type="text"
-                    name="opening_hours"
-                    value={formData.opening_hours || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Link / Embed Google Maps (maps_url)</label>
-                  <input
-                    type="text"
-                    name="maps_url"
-                    value={formData.maps_url || ''}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-              </>
-            )}
-
-            {/* TOMBOL AKSI FORM */}
-            <div className="form-actions">
-              <button
-                type="button"
-                className="btn-admin-outline"
-                onClick={() => {
-                  if (activeTab === 'Tentang kami') setFormData({ ...tentangData });
-                  else if (activeTab === 'Hubungi Kami') setFormData({ ...hubungiData });
-                  else if (activeTab === 'Galeri' && galeriList[0]) handleSelectEdit(galeriList[0]);
-                  else if (activeTab === 'Katalog' && katalogList[0]) handleSelectEdit(katalogList[0]);
-                }}
-              >
-                Batal
-              </button>
-
-              <button type="submit" className="btn-admin-dark btn-submit-wide">
-                {formMode === 'add' ? 'Simpan konten baru' : 'Simpan perubahan'}
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      {/* ================= BOTTOM ADMIN FOOTER ================= */}
       <footer className="admin-footer">
-        <span>Sinar Baru Abadi / Panel super admin</span>
+        <span>Sinar Baru Abadi · Panel super admin</span>
+        <span>Perubahan tersimpan melalui API situs.</span>
       </footer>
-
-      {/* ================= MODAL PRATINJAU ("LIHAT") ================= */}
-      {previewItem && (
-        <div className="modal-backdrop" onClick={() => setPreviewItem(null)}>
-          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>Detail Konten ({previewItem.type})</h3>
-              <button type="button" onClick={() => setPreviewItem(null)}>
-                ✕
-              </button>
-            </div>
-            <pre className="modal-json">
-              {JSON.stringify(previewItem.data, null, 2)}
-            </pre>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
-export default KelolaKonten;
+export default AdminPages;

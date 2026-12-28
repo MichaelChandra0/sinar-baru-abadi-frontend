@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
-
+import { Link } from "react-router-dom";
 import "./katalog.css";
-import CatalogCard from "../../component/card/CatalogCard";
+import CatalogCard from "../../components/card/CatalogCard";
+
+const API_URL = "https://backend-sinar-baru-abadi.onrender.com/api/products/";
 
 const ArrowUpRight = () => (
   <svg
@@ -23,128 +25,76 @@ const Katalog = () => {
   const [activeCategory, setActiveCategory] = useState("Semua produk");
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [data, setData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
-  // Tab filter kategori
-  const categoryTabs = [
-    "Semua produk",
-    "Kusen aluminium",
-    "Etalase & cermin",
-    "Kitchen set",
-  ];
+  useEffect(() => {
+    const controller = new AbortController();
 
-  // CONTOH STRUKTUR DATA DARI BACKEND (Nanti tinggal ganti dengan state hasil fetch API)
-  const catalogData = [
-    {
-      id: 1,
-      imageUrl:
-        "https://images.unsplash.com/photo-1503708928676-1cb796a0891e?auto=format&fit=crop&w=800&q=80",
-      category: "KUSEN ALUMINIUM",
-      filterGroup: "Kusen aluminium",
-      title: "Jendela geser aluminium",
-      description: "Bukaan praktis untuk cahaya dan udara yang lebih leluasa.",
-      specPrimary: "Profil aluminium",
-      specSecondary: "Kaca bening",
-    },
-    {
-      id: 2,
-      imageUrl:
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-      category: "KUSEN ALUMINIUM",
-      filterGroup: "Kusen aluminium",
-      title: "Pintu aluminium kaca",
-      description: "Tampilan ringan dan modern untuk akses antar-ruang.",
-      specPrimary: "Rangka aluminium",
-      specSecondary: "Panel kaca",
-    },
-    {
-      id: 3,
-      imageUrl:
-        "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
-      category: "ETALASE & CERMIN",
-      filterGroup: "Etalase & cermin",
-      title: "Etalase kaca",
-      description: "Pajangan lebih tertata, produk terlihat dari setiap sisi.",
-      specPrimary: "Rangka aluminium",
-      specSecondary: "Rak kaca",
-    },
-    {
-      id: 4,
-      imageUrl:
-        "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80",
-      category: "ETALASE & CERMIN",
-      filterGroup: "Etalase & cermin",
-      title: "Cermin dinding custom",
-      description: "Sentuhan sederhana yang membuat ruang terasa lapang.",
-      specPrimary: "Ukuran custom",
-      specSecondary: "Pilihan bingkai",
-    },
-    {
-      id: 5,
-      imageUrl:
-        "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80",
-      category: "KITCHEN SET",
-      filterGroup: "Kitchen set",
-      title: "Kitchen set aluminium",
-      description: "Kabinet rapi dan mudah dirawat untuk dapur sehari-hari.",
-      specPrimary: "Kabinet aluminium",
-      specSecondary: "Desain custom",
-    },
-    {
-      id: 6,
-      imageUrl:
-        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-      category: "KUSEN ALUMINIUM",
-      filterGroup: "Kusen aluminium",
-      title: "Partisi aluminium kaca",
-      description: "Bagi fungsi ruang tanpa mengurangi kesan terbuka.",
-      specPrimary: "Rangka aluminium",
-      specSecondary: "Panel kaca",
-    },
-  ];
+    const loadProducts = async () => {
+      setIsLoading(true);
+      setError("");
 
-  // Filter berdasarkan tab & kata kunci pencarian
-  const filteredProducts = catalogData.filter((item) => {
-    const matchCategory =
-      activeCategory === "Semua produk" || item.filterGroup === activeCategory;
-    const matchSearch =
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchCategory && matchSearch;
-  });
+      try {
+        const response = await fetch(API_URL, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`Server merespons dengan status ${response.status}`);
+        }
+
+        const payload = await response.json();
+        const products = Array.isArray(payload)
+          ? payload
+          : payload.results || payload.data || [];
+        setData(products);
+      } catch (requestError) {
+        if (requestError.name !== "AbortError") {
+          console.error("Gagal memuat katalog:", requestError);
+          setError("Katalog belum dapat dimuat. Periksa koneksi Anda lalu coba lagi.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    };
+
+    loadProducts();
+    return () => controller.abort();
+  }, [retryCount]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setSearchQuery(searchInput);
   };
 
-  const [data, setData] = useState([]);
-  useEffect(() => {
-    fetch("https://3mhwz4sv-8000.asse.devtunnels.ms/api/products/")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Gagal mengambil data");
-        }
-        return response.json();
-      })
+  const categoryTabs = [
+    "Semua produk",
+    ...Array.from(
+      new Set(
+        data
+          .map((item) => item.category)
+          .filter(Boolean)
+          .map((category) => String(category).trim())
+      )
+    ),
+  ];
 
-      .then((data) => {
-        setData(data);
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });
-  }, []);
-
-  useEffect(() => {
-    console.log(data);
-  }, [data]);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredProducts = data.filter((item) => {
+    const matchCategory =
+      activeCategory === "Semua produk" ||
+      String(item.category || "").toLowerCase() === activeCategory.toLowerCase();
+    const searchableText =
+      `${item.name || ""} ${item.category || ""} ${item.description || ""} ${item.estimated_price || ""}`.toLowerCase();
+    return matchCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
+  });
 
   return (
     <main className="katalog-container">
       {/* ================= BREADCRUMB & HEADER ================= */}
       <section className="katalog-header-section">
         <nav className="breadcrumb">
-          <a href="#beranda">Beranda</a>
+          <Link to="/">Beranda</Link>
           <span>/</span>
           <span className="current">Katalog</span>
         </nav>
@@ -189,6 +139,7 @@ const Katalog = () => {
             <input
               type="text"
               placeholder="Cari produk..."
+              aria-label="Cari produk"
               value={searchInput}
               onChange={(e) => {
                 setSearchInput(e.target.value);
@@ -199,22 +150,52 @@ const Katalog = () => {
           </form>
         </div>
 
-        {/* Sub-barInfo Jumlah Produk */}
+        {/* Sub-bar info jumlah produk */}
         <div className="katalog-meta-bar">
-          <span>Menampilkan {filteredProducts.length} pilihan produk</span>
+          <span>
+            Menampilkan {isLoading ? "..." : filteredProducts.length} pilihan produk
+          </span>
           <span>Koleksi aluminium & kaca</span>
         </div>
 
         {/* LOOPING DATA CARD PRODUK DARI BACKEND */}
-        {data.length > 0 ? (
+        {isLoading ? (
+          <div className="catalog-loading" role="status">
+            Memuat katalog...
+          </div>
+        ) : error ? (
+          <div className="empty-state" role="alert">
+            <p>{error}</p>
+            <button
+              type="button"
+              className="empty-state-button"
+              onClick={() => setRetryCount((count) => count + 1)}
+            >
+              Coba lagi
+            </button>
+          </div>
+        ) : filteredProducts.length > 0 ? (
           <div className="catalog-grid">
-            {data.map((product) => (
+            {filteredProducts.map((product) => (
               <CatalogCard key={product.id} product={product} />
             ))}
           </div>
         ) : (
           <div className="empty-state">
             <p>Produk yang Anda cari tidak ditemukan.</p>
+            {(searchQuery || activeCategory !== "Semua produk") && (
+              <button
+                type="button"
+                className="empty-state-button"
+                onClick={() => {
+                  setActiveCategory("Semua produk");
+                  setSearchInput("");
+                  setSearchQuery("");
+                }}
+              >
+                Tampilkan semua produk
+              </button>
+            )}
           </div>
         )}
 
@@ -287,7 +268,7 @@ const Katalog = () => {
             Bicarakan model pilihan dan kebutuhan ruang Anda bersama tim kami.
           </p>
           <a
-            href="https://wa.me/089624889157"
+            href="https://wa.me/6289624889157"
             target="_blank"
             rel="noreferrer"
             className="btn-dark btn-cta-wide"

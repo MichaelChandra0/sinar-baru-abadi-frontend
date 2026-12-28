@@ -19,6 +19,14 @@
   overflow-x: hidden;
 }
 
+.contact-load-notice {
+  margin: 0;
+  padding: 10px 60px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
 /* Efek huruf serif sedikit memanjang secara vertikal sesuai identitas desain */
 .workshop-main-title,
 .map-card-title,
@@ -323,6 +331,10 @@
 
 /* ================= RESPONSIVE MOBILE & TABLET ================= */
 @media (max-width: 960px) {
+  .contact-load-notice {
+    padding: 10px 24px;
+  }
+
   .workshop-section,
   .persiapan-section {
     padding: 40px 24px;

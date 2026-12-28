@@ -1,14 +1,14 @@
-import Footer from "../../component/footer/footer";
-import Navbar from "../../component/Navbar/navbar"
+import Footer from "../../components/footer/footer";
+import Navbar from "../../components/Navbar/navbar";
 import { Outlet } from "react-router-dom";
 const MainPages = () => {
-    return (
-        <>
-           <Navbar></Navbar>
-            <Outlet></Outlet>
-            <Footer></Footer>
-        </>
-    )
-}
+  return (
+    <>
+      <Navbar></Navbar>
+      <Outlet></Outlet>
+      <Footer></Footer>
+    </>
+  );
+};
 
-export default MainPages
+export default MainPages;

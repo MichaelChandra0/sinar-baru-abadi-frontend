@@ -1,126 +1,147 @@
 import React, { useEffect, useState } from "react";
-
+import { Link } from "react-router-dom";
 import "./galeri.css";
-import GalleryCard from "../../component/galleryCard.jsx/gallerycard";
+import GalleryCard from "../../components/galleryCard.jsx/gallerycard";
 
-const ArrowUpRight = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <line x1="7" y1="17" x2="17" y2="7"></line>
-    <polyline points="7 7 17 7 17 17"></polyline>
-  </svg>
-);
+const API_URL = "http://127.0.0.1:8000/api/testimonials/";
+const FEATURED_IMAGE =
+  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85";
+const DEFAULT_CATEGORIES = [
+  "Kusen Aluminium",
+  "Etalase & Cermin",
+  "Kitchen Set",
+];
+const DEMO_GALLERY = [
+  {
+    id: "demo-kitchen",
+    image_url:
+      "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=85",
+    project_category: "Kitchen Set",
+    title: "Dapur tertata, aktivitas lebih nyaman.",
+    description:
+      "Kitchen set dengan desain modern yang memaksimalkan ruang penyimpanan serta memberikan tampilan dapur yang lebih rapi.",
+    location: "Proyek Hunian · Kitchen Set",
+  },
+  {
+    id: "demo-display",
+    image_url:
+      "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=85",
+    project_category: "Etalase & Cermin",
+    title: "Tampilan produk lebih menarik.",
+    description:
+      "Etalase kaca dengan rangka aluminium yang memberikan tampilan bersih dan membantu produk terlihat lebih jelas.",
+    location: "Proyek Komersial · Etalase Kaca",
+  },
+  {
+    id: "demo-mirror",
+    image_url:
+      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=85",
+    project_category: "Etalase & Cermin",
+    title: "Sentuhan elegan untuk setiap ruang.",
+    description:
+      "Pemasangan cermin yang memberikan kesan luas dan menambah nilai estetika pada interior ruangan.",
+    location: "Proyek Interior · Cermin Dekoratif",
+  },
+  {
+    id: "demo-window",
+    image_url:
+      "https://images.unsplash.com/photo-1503708928676-1cb796a0891e?auto=format&fit=crop&w=900&q=85",
+    project_category: "Kusen Aluminium",
+    title: "Jendela modern, suasana lebih terbuka.",
+    description:
+      "Jendela aluminium dengan desain minimalis yang menghadirkan pencahayaan alami dan tampilan hunian lebih modern.",
+    location: "Proyek Hunian · Kusen Aluminium",
+  },
+];
 
 const Galeri = () => {
   const [activeFilter, setActiveFilter] = useState("Semua");
-
-  // Daftar tab filter kategori
-  const filterTabs = [
-    "Semua",
-    "Kusen Aluminium",
-    "Etalase & Cermin",
-    "Kitchen Set",
-  ];
-
   const [data, setData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    fetch("https://3mhwz4sv-8000.asse.devtunnels.ms/api/products/")
-      .then((response) => {
+    const controller = new AbortController();
+
+    const loadTestimonials = async () => {
+      setIsLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(API_URL, { signal: controller.signal });
         if (!response.ok) {
-          throw new Error("Gagal mengambil data");
+          throw new Error(`Server merespons dengan status ${response.status}`);
         }
 
-        return response.json();
-      })
+        const payload = await response.json();
+        const testimonials = Array.isArray(payload)
+          ? payload
+          : (payload.results ?? payload.data);
 
-      .then((data) => {
-        setData(data);
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });
-  }, []);
+        if (!Array.isArray(testimonials)) {
+          throw new Error("Format data testimoni tidak sesuai.");
+        }
 
-  useEffect(() => {
-    console.log(data);
-  }, [data]);
+        setData(testimonials);
+      } catch (requestError) {
+        if (requestError.name !== "AbortError") {
+          console.error("Gagal memuat testimoni:", requestError);
+          setError(
+            "Testimoni belum dapat dimuat. Periksa koneksi Anda lalu coba lagi.",
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    };
 
-  // CONTOH STRUKTUR DATA DARI BACKEND (Nanti tinggal ganti dengan state hasil fetch/axios dari API)
-  const galleryData = [
-    {
-      id: 1,
-      imageUrl:
-        "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80",
-      category: "KITCHEN SET",
-      filterGroup: "Kitchen Set",
-      title: "Dapur tertata, aktivitas lebih nyaman.",
-      description:
-        "Kitchen set dengan desain modern yang memaksimalkan ruang penyimpanan serta memberikan tampilan dapur yang lebih rapi.",
-      projectType: "Proyek Hunian",
-      subCategory: "Kitchen Set",
-    },
-    {
-      id: 2,
-      imageUrl:
-        "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
-      category: "ETALASE",
-      filterGroup: "Etalase & Cermin",
-      title: "Tampilan produk lebih menarik.",
-      description:
-        "Etalase kaca dengan rangka aluminium yang memberikan tampilan bersih dan membantu produk terlihat lebih jelas.",
-      projectType: "Proyek Komersial",
-      subCategory: "Etalase Kaca",
-    },
-    {
-      id: 3,
-      imageUrl:
-        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
-      category: "CERMIN",
-      filterGroup: "Etalase & Cermin",
-      title: "Sentuhan elegan untuk setiap ruang.",
-      description:
-        "Pemasangan cermin yang memberikan kesan luas dan menambah nilai estetika pada interior ruangan.",
-      projectType: "Proyek Interior",
-      subCategory: "Cermin Dekoratif",
-    },
-    {
-      id: 4,
-      imageUrl:
-        "https://images.unsplash.com/photo-1503708928676-1cb796a0891e?auto=format&fit=crop&w=800&q=80",
-      category: "KUSEN ALUMINIUM",
-      filterGroup: "Kusen Aluminium",
-      title: "Jendela modern, suasana lebih terbuka.",
-      description:
-        "Jendela aluminium dengan desain minimalis yang menghadirkan pencahayaan alami dan tampilan hunian lebih modern.",
-      projectType: "Proyek Hunian",
-      subCategory: "Kusen Aluminium",
-    },
+    loadTestimonials();
+    return () => controller.abort();
+  }, [retryCount]);
+
+  const filterTabs = [
+    "Semua",
+    ...Array.from(
+      new Set(
+        data
+          .map((item) => item.project_category)
+          .filter(Boolean)
+          .map((category) => String(category).trim()),
+      ),
+    ),
   ];
+  DEFAULT_CATEGORIES.forEach((category) => {
+    if (
+      !filterTabs.some((tab) => tab.toLowerCase() === category.toLowerCase())
+    ) {
+      filterTabs.push(category);
+    }
+  });
 
-  // Logika filter berdasarkan tab yang dipilih
   const filteredGallery =
     activeFilter === "Semua"
-      ? galleryData
-      : galleryData.filter((item) => item.filterGroup === activeFilter);
-
-  // Format angka 2 digit (misal: 4 -> "04")
-  const formattedCount = String(filteredGallery.length).padStart(2, "0");
+      ? data
+      : data.filter(
+          (item) =>
+            String(item.project_category || "").toLowerCase() ===
+            activeFilter.toLowerCase(),
+        );
+  const showingExamples = Boolean(error);
+  const visibleGallery = showingExamples
+    ? DEMO_GALLERY.filter(
+        (item) =>
+          activeFilter === "Semua" ||
+          item.project_category.toLowerCase() === activeFilter.toLowerCase(),
+      )
+    : filteredGallery;
+  const formattedCount = String(visibleGallery.length).padStart(2, "0");
 
   return (
     <main className="galeri-container">
-      {/* ================= BREADCRUMB & HEADER ================= */}
       <section className="galeri-header-section">
         <nav className="breadcrumb">
-          <a href="#beranda">Beranda</a>
+          <Link to="/">Beranda</Link>
           <span>/</span>
           <span className="current">Galeri</span>
         </nav>
@@ -146,12 +167,12 @@ const Galeri = () => {
         </div>
       </section>
 
-      {/* ================= PROYEK PILIHAN (FEATURED) ================= */}
       <section className="featured-project-section">
         <div className="featured-img-box">
           <img
-            src="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1000&q=80"
-            alt="Proyek Pilihan Kusen Aluminium"
+            src={FEATURED_IMAGE}
+            alt="Tampilan proyek pilihan aluminium dan kaca"
+            loading="lazy"
           />
         </div>
 
@@ -172,26 +193,43 @@ const Galeri = () => {
 
           <div className="featured-meta">
             <span>Pemilik hunian · Contoh testimoni</span>
-            <a href="#detail-proyek" className="featured-link">
+            <a href="#inspirasi" className="featured-link">
               <span>Lihat cerita pengerjaan</span>
-              <ArrowUpRight />
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="7 7 17 7 17 17" />
+              </svg>
             </a>
           </div>
         </div>
       </section>
 
-      {/* ================= FILTER & GRID GALERI (LOOPING DATA BE) ================= */}
-      <section className="gallery-showcase-section">
+      <section id="inspirasi" className="gallery-showcase-section">
         <div className="gallery-filter-header">
           <div>
             <h2 className="showcase-title">
               Inspirasi dari setiap pengerjaan.
             </h2>
-            <div className="filter-buttons">
-              {data.map((tab) => (
+            <div
+              className="filter-buttons"
+              aria-label="Filter kategori testimoni"
+            >
+              {filterTabs.map((tab) => (
                 <button
                   key={tab}
+                  type="button"
                   className={`filter-btn ${activeFilter === tab ? "active" : ""}`}
+                  aria-pressed={activeFilter === tab}
                   onClick={() => setActiveFilter(tab)}
                 >
                   {tab}
@@ -201,18 +239,43 @@ const Galeri = () => {
           </div>
 
           <span className="post-counter">
-            {formattedCount} POSTINGAN CONTOH
+            {formattedCount}{" "}
+            {showingExamples ? "POSTINGAN CONTOH" : "TESTIMONI"}
           </span>
         </div>
 
-        {/* LOOPING DATA CARD DARI BACKEND */}
-        <div className="gallery-grid">
-          {data.map((item) => (
-            <GalleryCard key={item.id} item={item} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="gallery-state" role="status">
+            Memuat testimoni...
+          </div>
+        ) : (
+          <>
+            {error && (
+              <div className="gallery-api-warning" role="alert">
+                <span>{error} Menampilkan konten contoh sementara.</span>
+                <button
+                  type="button"
+                  className="gallery-retry-button"
+                  onClick={() => setRetryCount((count) => count + 1)}
+                >
+                  Coba lagi
+                </button>
+              </div>
+            )}
+            {visibleGallery.length === 0 ? (
+              <div className="gallery-state">
+                Belum ada testimoni untuk kategori ini.
+              </div>
+            ) : (
+              <div className="gallery-grid">
+                {visibleGallery.map((item) => (
+                  <GalleryCard key={item.id} item={item} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
 
-        {/* Footer catatan kecil di bawah grid */}
         <div className="gallery-grid-footer">
           <span>
             Menampilkan berbagai hasil pengerjaan Toko Sinar Baru Abadi.
@@ -223,7 +286,6 @@ const Galeri = () => {
         </div>
       </section>
 
-      {/* ================= BOTTOM CTA BANNER ================= */}
       <section id="konsultasi" className="cta-banner">
         <div className="cta-left">
           <span className="cta-tag">Konsultasi Gratis via WhatsApp</span>
@@ -235,16 +297,37 @@ const Galeri = () => {
         <div className="cta-right">
           <span className="cta-sub">Mulai Konsultasi Gratis via WhatsApp</span>
           <a
-            href="https://wa.me/6281234567890"
+            href="https://wa.me/6289624889157"
             target="_blank"
             rel="noreferrer"
             className="btn-dark btn-cta-wide"
           >
             <span>Konsultasi Sekarang</span>
-            <ArrowUpRight />
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
           </a>
         </div>
       </section>
+
+      <footer className="gallery-page-footer">
+        <Link to="/" className="gallery-footer-brand">
+          Sinar Baru Abadi
+        </Link>
+        <span>© 2026 Sinar Baru Abadi</span>
+        <span>Pemasangan rapi. Kualitas terjamin.</span>
+      </footer>
     </main>
   );
 };
