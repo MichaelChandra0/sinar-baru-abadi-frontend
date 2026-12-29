@@ -320,14 +320,6 @@ const Galeri = () => {
           </a>
         </div>
       </section>
-
-      <footer className="gallery-page-footer">
-        <Link to="/" className="gallery-footer-brand">
-          Sinar Baru Abadi
-        </Link>
-        <span>© 2026 Sinar Baru Abadi</span>
-        <span>Pemasangan rapi. Kualitas terjamin.</span>
-      </footer>
     </main>
   );
 };

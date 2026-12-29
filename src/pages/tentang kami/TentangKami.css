@@ -41,6 +41,7 @@
 
 .breadcrumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 11px;
@@ -78,7 +79,7 @@
 }
 
 .tentang-main-title {
-  font-size: 48px;
+  font-size: clamp(30px, 3.8vw, 48px);
   line-height: 1.15;
   color: var(--text-primary);
 }
@@ -137,7 +138,7 @@
 }
 
 .profil-title {
-  font-size: 36px;
+  font-size: clamp(26px, 2.8vw, 36px);
   line-height: 1.18;
   margin-bottom: 28px;
   color: var(--text-primary);
@@ -217,7 +218,7 @@
 }
 
 .quality-title {
-  font-size: 38px;
+  font-size: clamp(28px, 3vw, 38px);
   line-height: 1.16;
   color: #ffffff;
   margin-bottom: 24px;
@@ -282,7 +283,7 @@
 }
 
 .info-title {
-  font-size: 36px;
+  font-size: clamp(26px, 2.8vw, 36px);
   line-height: 1.18;
   margin-bottom: 24px;
   color: var(--text-primary);
@@ -326,6 +327,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 32px;
 }
 
 .cta-tag {
@@ -338,7 +340,7 @@
 }
 
 .cta-title {
-  font-size: 42px;
+  font-size: clamp(28px, 3.4vw, 42px);
   line-height: 1.15;
   color: var(--text-primary);
 }
@@ -378,6 +380,35 @@
 }
 
 /* ================= RESPONSIVE MOBILE & TABLET ================= */
+@media (max-width: 1100px) {
+  .tentang-header-section,
+  .profil-section,
+  .values-section,
+  .info-layanan-section {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .profil-section {
+    gap: 36px;
+  }
+
+  .values-grid {
+    gap: 24px;
+  }
+
+  .quality-section {
+    margin: 0 16px;
+    padding: 56px 32px;
+    gap: 40px;
+  }
+
+  .cta-banner {
+    margin: 0 16px 28px;
+    padding: 52px 32px;
+  }
+}
+
 @media (max-width: 960px) {
   .tentang-header-section,
   .profil-section,
@@ -392,6 +423,16 @@
   .quality-section,
   .info-layanan-section {
     grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .tentang-header-right,
+  .quality-desc {
+    max-width: 100%;
+  }
+
+  .quality-footnote {
+    margin-top: 28px;
   }
 
   .quality-section,
@@ -405,5 +446,34 @@
   .info-row {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .cta-right {
+    width: 100%;
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tentang-header-section,
+  .profil-section,
+  .values-section,
+  .info-layanan-section,
+  .quality-section,
+  .cta-banner {
+    padding: 36px 16px;
+  }
+
+  .breadcrumb {
+    margin-bottom: 24px;
+  }
+
+  .quality-item {
+    grid-template-columns: 40px 1fr;
+    padding: 20px 0;
+  }
+
+  .cta-right {
+    max-width: 100%;
   }
 }

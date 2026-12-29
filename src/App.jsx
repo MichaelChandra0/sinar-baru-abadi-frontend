@@ -10,6 +10,7 @@ import TentangKami from "./pages/tentang kami/TentangKami";
 import Kontak from "./pages/kontakpages/Kontak";
 import ScrollToTop from "./components/ScrollToTop";
 import Navbar from "./components/Navbar/navbar";
+import Footer from "./components/footer/footer";
 
 function App() {
   const location = useLocation();
@@ -32,6 +33,7 @@ function App() {
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Routes>
+      <Footer />
     </>
   );
 }

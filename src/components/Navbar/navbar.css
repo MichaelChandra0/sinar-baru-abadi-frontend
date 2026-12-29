@@ -15,6 +15,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 24px;
   background-color: #f7f7f7;
   border-bottom: 1px solid #e2e2e2;
   padding: 20px 60px;
@@ -27,7 +28,7 @@
 
 /* Navbar turun / tampil */
 .navbar-show {
-  transform: translateY(0);
+  transform: none;
 }
 
 /* Navbar naik / sembunyi */
@@ -36,15 +37,71 @@
 }
 
 /* Gaya Teks Brand "Sinar Baru Abadi" */
+.navbar-brand {
+  position: relative;
+  z-index: 1;
+}
+
 .navbar-brand a {
   font-family: "Playfair Display", Georgia, serif;
   font-size: 26px;
   color: #1a1a1a;
   text-decoration: none;
   letter-spacing: -0.5px;
-  /* Sedikit memanjangkan teks secara vertikal seperti pada gambar */
   display: inline-block;
   transform: scaleY(1.15);
+  transform-origin: left center;
+  white-space: nowrap;
+}
+
+/* Tombol Hamburger (disembunyikan di desktop) */
+.navbar-toggle {
+  display: none;
+  position: relative;
+  z-index: 1002;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 1px solid #e2e2e2;
+  background: transparent;
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.2s ease;
+}
+
+.navbar-toggle:hover {
+  border-color: #1a1a1a;
+}
+
+.navbar-toggle span {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background-color: #1a1a1a;
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+
+/* Animasi ikon hamburger menjadi tanda X saat terbuka */
+.navbar-toggle.open span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+
+.navbar-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar-toggle.open span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+/* Overlay latar belakang saat menu mobile aktif */
+.navbar-overlay {
+  display: none;
 }
 
 /* Wadah menu dan tombol di sisi kanan */
@@ -52,6 +109,7 @@
   display: flex;
   align-items: center;
   gap: 56px;
+  min-width: 0;
 }
 
 /* Daftar Link Navigasi */
@@ -68,10 +126,11 @@
   font-weight: 400;
   padding-bottom: 3px;
   border-bottom: 1px solid transparent;
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 
-/* Garis bawah untuk menu yang aktif ("Beranda") */
+/* Garis bawah untuk menu yang aktif */
 .navbar-links a.active,
 .navbar-links a:hover {
   color: #111111;
@@ -82,6 +141,7 @@
 .navbar-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   background-color: #181818;
   color: #ffffff;
@@ -89,9 +149,121 @@
   font-size: 13px;
   font-weight: 400;
   padding: 16px 24px;
+  white-space: nowrap;
   transition: background-color 0.2s ease;
 }
 
 .navbar-btn:hover {
   background-color: #333333;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1100px) {
+  .navbar {
+    padding: 18px 32px;
+  }
+
+  .navbar-right {
+    gap: 28px;
+  }
+
+  .navbar-links {
+    gap: 22px;
+  }
+
+  .navbar-btn {
+    padding: 13px 18px;
+  }
+}
+
+/* Mode Hamburger Menu untuk Tablet kecil & HP */
+@media (max-width: 900px) {
+  .navbar {
+    padding: 14px 24px;
+  }
+
+  .navbar-brand a {
+    font-size: 22px;
+  }
+
+  .navbar-toggle {
+    display: flex;
+  }
+
+  .navbar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background-color: rgba(0, 0, 0, 0.35);
+  }
+
+  .navbar-right {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 1001;
+    width: min(320px, 82vw);
+    height: 100dvh;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 28px;
+    padding: 92px 24px 32px;
+    background-color: #f7f7f7;
+    border-left: 1px solid #e2e2e2;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+    overflow-y: auto;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .navbar-right.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .navbar-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    border-top: 1px solid #e2e2e2;
+  }
+
+  .navbar-links a {
+    font-size: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e2e2e2;
+  }
+
+  .navbar-links a.active,
+  .navbar-links a:hover {
+    color: #111111;
+    border-bottom: 1px solid #111111;
+    font-weight: 500;
+  }
+
+  .navbar-btn {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    padding: 12px 16px;
+  }
+
+  .navbar-brand a {
+    font-size: 20px;
+  }
+
+  .navbar-right {
+    width: min(300px, 86vw);
+    padding: 82px 20px 28px;
+  }
 }

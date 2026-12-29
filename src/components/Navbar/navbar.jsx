@@ -1,50 +1,99 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./navbar.css";
 import { NavLink } from "react-router-dom";
 
 const Navbar = () => {
   const [show, setShow] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const menuRef = useRef(null);
+  const toggleRef = useRef(null);
 
   useEffect(() => {
     const controlNavbar = () => {
-      const currentScrollY = window.scrollY;
+      if (menuOpen) return;
 
-      // Sembunyikan jika scroll ke bawah & sudah melewati tinggi navbar (90px)
+      const currentScrollY = window.scrollY;
       if (currentScrollY > lastScrollY && currentScrollY > 90) {
         setShow(false);
       } else {
-        // Munculkan kembali jika scroll ke atas
         setShow(true);
       }
-
       setLastScrollY(currentScrollY);
     };
 
     window.addEventListener("scroll", controlNavbar);
     return () => window.removeEventListener("scroll", controlNavbar);
-  }, [lastScrollY]);
+  }, [lastScrollY, menuOpen]);
+
+  // Tutup menu ketika user klik di luar box sidebar / tombol hamburger
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleClickOutside = (event) => {
+      const clickedInsideMenu = menuRef.current?.contains(event.target);
+      const clickedToggle = toggleRef.current?.contains(event.target);
+
+      if (!clickedInsideMenu && !clickedToggle) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className={`navbar ${show ? "navbar-show" : "navbar-hide"}`}>
       {/* Bagian Kiri: Logo / Brand */}
       <div className="navbar-brand">
-        <NavLink to="/">Sinar Baru Abadi</NavLink>
+        <NavLink to="/" onClick={closeMenu}>
+          Sinar Baru Abadi
+        </NavLink>
       </div>
 
+      {/* Tombol Hamburger */}
+      <button
+        ref={toggleRef}
+        type="button"
+        className={`navbar-toggle ${menuOpen ? "open" : ""}`}
+        aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((prev) => !prev)}
+      >
+        <span />
+        <span />
+        <span />
+      </button>
+
+      {/* Overlay gelap saat menu mobile terbuka */}
+      {menuOpen && <div className="navbar-overlay" onClick={closeMenu} />}
+
       {/* Bagian Kanan: Menu Navigasi & Tombol CTA */}
-      <div className="navbar-right">
+      <div ref={menuRef} className={`navbar-right ${menuOpen ? "open" : ""}`}>
         <nav className="navbar-links">
-          {/* Tambahkan prop 'end' pada Beranda agar tidak ikut aktif saat di halaman lain */}
-          <NavLink to="/" end>
+          <NavLink to="/" end onClick={closeMenu}>
             Beranda
           </NavLink>
-          <NavLink to="/tentangkami">Tentang kami</NavLink>
-          <NavLink to="/katalog">Katalog</NavLink>
-          <NavLink to="/galeri">Galeri</NavLink>
+          <NavLink to="/tentangkami" onClick={closeMenu}>
+            Tentang kami
+          </NavLink>
+          <NavLink to="/katalog" onClick={closeMenu}>
+            Katalog
+          </NavLink>
+          <NavLink to="/galeri" onClick={closeMenu}>
+            Galeri
+          </NavLink>
         </nav>
 
-        <a href="#konsultasi" className="navbar-btn">
+        <a href="#konsultasi" className="navbar-btn" onClick={closeMenu}>
           <span>Konsultasi Sekarang</span>
           <svg
             width="14"

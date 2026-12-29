@@ -51,7 +51,9 @@ const Katalog = () => {
       } catch (requestError) {
         if (requestError.name !== "AbortError") {
           console.error("Gagal memuat katalog:", requestError);
-          setError("Katalog belum dapat dimuat. Periksa koneksi Anda lalu coba lagi.");
+          setError(
+            "Katalog belum dapat dimuat. Periksa koneksi Anda lalu coba lagi.",
+          );
         }
       } finally {
         if (!controller.signal.aborted) setIsLoading(false);
@@ -74,8 +76,8 @@ const Katalog = () => {
         data
           .map((item) => item.category)
           .filter(Boolean)
-          .map((category) => String(category).trim())
-      )
+          .map((category) => String(category).trim()),
+      ),
     ),
   ];
 
@@ -83,10 +85,14 @@ const Katalog = () => {
   const filteredProducts = data.filter((item) => {
     const matchCategory =
       activeCategory === "Semua produk" ||
-      String(item.category || "").toLowerCase() === activeCategory.toLowerCase();
+      String(item.category || "").toLowerCase() ===
+        activeCategory.toLowerCase();
     const searchableText =
       `${item.name || ""} ${item.category || ""} ${item.description || ""} ${item.estimated_price || ""}`.toLowerCase();
-    return matchCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
+    return (
+      matchCategory &&
+      (!normalizedQuery || searchableText.includes(normalizedQuery))
+    );
   });
 
   return (
@@ -153,7 +159,8 @@ const Katalog = () => {
         {/* Sub-bar info jumlah produk */}
         <div className="katalog-meta-bar">
           <span>
-            Menampilkan {isLoading ? "..." : filteredProducts.length} pilihan produk
+            Menampilkan {isLoading ? "..." : filteredProducts.length} pilihan
+            produk
           </span>
           <span>Koleksi aluminium & kaca</span>
         </div>
@@ -268,7 +275,7 @@ const Katalog = () => {
             Bicarakan model pilihan dan kebutuhan ruang Anda bersama tim kami.
           </p>
           <a
-            href="https://wa.me/6289624889157"
+            href="https://wa.me/6281373717888"
             target="_blank"
             rel="noreferrer"
             className="btn-dark btn-cta-wide"

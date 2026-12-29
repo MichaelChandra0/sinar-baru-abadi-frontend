@@ -301,7 +301,7 @@ const Beranda = () => {
         <div className="cta-right">
           <span className="cta-sub">Mulai Konsultasi Gratis via WhatsApp</span>
           <a
-            href="https://wa.me/6281234567890"
+            href="https://wa.me/6281373717888"
             target="_blank"
             rel="noreferrer"
             className="btn-dark btn-cta-wide"

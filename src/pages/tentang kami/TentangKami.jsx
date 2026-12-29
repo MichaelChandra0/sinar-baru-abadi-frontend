@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { cloneAboutUsContent } from "../../data/aboutUsDefaults";
 import "./TentangKami.css";
+import Footer from "../../components/footer/footer";
 
 const CONTENT_URL =
   "https://backend-sinar-baru-abadi.onrender.com/api/about-us/content";
@@ -81,7 +82,10 @@ const TentangKami = () => {
         <div className="profil-img-column">
           <div className="profil-img-box">
             {content.profile.image_url && (
-              <img src={content.profile.image_url} alt={content.profile.title} />
+              <img
+                src={content.profile.image_url}
+                alt={content.profile.title}
+              />
             )}
           </div>
           <span className="profil-img-caption">
@@ -122,7 +126,9 @@ const TentangKami = () => {
       <section className="quality-section">
         <div className="quality-left">
           <div>
-            <span className="section-tag dark-tag">{content.quality.eyebrow}</span>
+            <span className="section-tag dark-tag">
+              {content.quality.eyebrow}
+            </span>
             <h2 className="quality-title">{content.quality.title}</h2>
             <p className="quality-desc">{content.quality.description}</p>
           </div>
@@ -184,7 +190,7 @@ const TentangKami = () => {
             Baru Abadi.
           </p>
           <a
-            href="https://wa.me/6281234567890"
+            href="https://wa.me/6281373717888"
             target="_blank"
             rel="noreferrer"
             className="btn-dark btn-cta-wide"
