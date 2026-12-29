@@ -21,6 +21,30 @@ const ArrowUpRight = () => (
   </svg>
 );
 
+const formatRupiah = (value) => {
+  if (value === null || value === undefined || value === "") return "-";
+
+  const text = String(value).trim();
+
+  // Jika harga berupa rentang, contoh: "750000 - 1500000"
+  if (text.includes("-")) {
+    return text
+      .split("-")
+      .map((part) => {
+        const digits = part.replace(/\D/g, "");
+        return digits
+          ? `Rp ${new Intl.NumberFormat("id-ID").format(Number(digits))}`
+          : part.trim();
+      })
+      .join(" - ");
+  }
+
+  const digits = text.replace(/\D/g, "");
+  if (!digits) return text;
+
+  return `Rp ${new Intl.NumberFormat("id-ID").format(Number(digits))}`;
+};
+
 const Katalog = () => {
   const [activeCategory, setActiveCategory] = useState("Semua produk");
   const [searchInput, setSearchInput] = useState("");
@@ -184,7 +208,13 @@ const Katalog = () => {
         ) : filteredProducts.length > 0 ? (
           <div className="catalog-grid">
             {filteredProducts.map((product) => (
-              <CatalogCard key={product.id} product={product} />
+              <CatalogCard
+                key={product.id}
+                product={{
+                  ...product,
+                  estimated_price: formatRupiah(product.estimated_price),
+                }}
+              />
             ))}
           </div>
         ) : (

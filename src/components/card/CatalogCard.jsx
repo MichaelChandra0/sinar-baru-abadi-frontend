@@ -3,7 +3,16 @@ import React from "react";
 const API_ORIGIN = "https://backend-sinar-baru-abadi.onrender.com";
 
 const ArrowUpRight = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <line x1="7" y1="17" x2="17" y2="7"></line>
     <polyline points="7 7 17 7 17 17"></polyline>
   </svg>
@@ -21,7 +30,7 @@ const CatalogCard = ({ product }) => {
     product.description || "Tersedia dalam ukuran dan spesifikasi custom.";
 
   const waMessage = encodeURIComponent(
-    `Halo Sinar Baru Abadi, saya ingin konsultasi mengenai produk: ${productName}`
+    `Halo Sinar Baru Abadi, saya ingin konsultasi mengenai produk: ${productName}`,
   );
 
   return (
@@ -33,7 +42,9 @@ const CatalogCard = ({ product }) => {
             alt={productName}
             loading="lazy"
             onError={(event) => {
-              event.currentTarget.closest(".catalog-card-img-wrapper").classList.add("image-fallback");
+              event.currentTarget
+                .closest(".catalog-card-img-wrapper")
+                .classList.add("image-fallback");
               event.currentTarget.remove();
             }}
           />
@@ -42,7 +53,9 @@ const CatalogCard = ({ product }) => {
         )}
       </div>
 
-      <span className="catalog-card-category">{product.category || "Produk custom"}</span>
+      <span className="catalog-card-category">
+        {product.category || "Produk custom"}
+      </span>
       <h3 className="catalog-card-title">{productName}</h3>
       <p className="catalog-card-desc">{productDescription}</p>
 
@@ -53,7 +66,7 @@ const CatalogCard = ({ product }) => {
       </div>
 
       <a
-        href={`https://wa.me/6289624889157?text=${waMessage}`}
+        href={`https://wa.me/6281373717888?text=${waMessage}`}
         target="_blank"
         rel="noreferrer"
         className="catalog-card-action"

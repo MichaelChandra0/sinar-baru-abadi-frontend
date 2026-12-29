@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import "./galeri.css";
 import GalleryCard from "../../components/galleryCard.jsx/gallerycard";
 
-const API_URL = "http://127.0.0.1:8000/api/testimonials/";
+const API_URL =
+  "https://backend-sinar-baru-abadi.onrender.com/api/testimonials";
 const FEATURED_IMAGE =
   "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85";
 const DEFAULT_CATEGORIES = [
