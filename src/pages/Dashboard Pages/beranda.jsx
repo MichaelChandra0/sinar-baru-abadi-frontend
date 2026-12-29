@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./beranda.css";
-import logo from "../../assets/logo_sinar_baru_abadi.jpeg";
+import logo from "../../assets/logo_sinar_baru_abadi.png";
 
 // Ikon Panah Diagonal (↗)
 const ArrowUpRight = () => (

@@ -119,7 +119,7 @@
   width: 100%;
   max-width: 430px;
   aspect-ratio: 1 / 1;
-  background-color: #e9e6df;
+  /* background-color: #e9e6df; */
   overflow: hidden;
 }
 
