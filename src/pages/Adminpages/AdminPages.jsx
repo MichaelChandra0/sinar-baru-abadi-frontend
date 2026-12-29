@@ -788,7 +788,10 @@ const AdminPages = () => {
               </p>
             </div>
 
-            <form className="admin-form" onSubmit={handleSave}>
+            <form
+              className={`admin-form ${["about", "contact"].includes(activeSection) ? "" : "standard-content-form"}`}
+              onSubmit={handleSave}
+            >
               {activeSection === "about" ? (
                 <AboutUsContentEditor
                   content={formData}

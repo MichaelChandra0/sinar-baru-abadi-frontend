@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./beranda.css";
+import logo from "../../assets/logo_sinar_baru_abadi.jpeg";
 
 // Ikon Panah Diagonal (↗)
 const ArrowUpRight = () => (
@@ -97,10 +98,7 @@ const Beranda = () => {
         <div className="hero-right">
           {/* Ganti src dengan path file logo Anda, misal: /assets/logo-sba.jpg */}
           <div className="hero-logo-box">
-            <img
-              src="https://via.placeholder.com/420x420/e6e2d8/1a2b3c?text=LOGO+SINAR+BARU+ABADI"
-              alt="Sinar Baru Abadi Spesialis Aluminium & Kaca"
-            />
+            <img src={logo} alt="Sinar Baru Abadi Spesialis Aluminium & Kaca" />
           </div>
         </div>
       </section>

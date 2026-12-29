@@ -37,46 +37,53 @@ const ListEditor = ({
       </button>
     </div>
     {items.map((item, index) => (
-      <div className="about-object-item" key={`${section}-${index}`}>
-        <div className="about-object-item-heading">
-          <strong>
-            {title} {index + 1}
-          </strong>
-          <button
-            type="button"
-            className="about-remove-button"
-            onClick={() => onRemove(index)}
-          >
-            Hapus
-          </button>
+      <details className="about-object-item" key={`${section}-${index}`}>
+        <summary>
+          {title} {index + 1}
+          {(item.day || item.label || item.title) &&
+            ` · ${item.day || item.label || item.title}`}
+        </summary>
+        <div className="about-object-fields">
+          <div className="about-object-item-heading">
+            <strong>
+              {title} {index + 1}
+            </strong>
+            <button
+              type="button"
+              className="about-remove-button"
+              onClick={() => onRemove(index)}
+            >
+              Hapus
+            </button>
+          </div>
+          {fields.map((field) => (
+            <label
+              className="form-group about-content-field"
+              key={field.key}
+            >
+              <span>{field.label}</span>
+              {field.multiline ? (
+                <textarea
+                  rows={3}
+                  value={item[field.key] || ""}
+                  onChange={(event) =>
+                    onUpdate(index, field.key, event.target.value)
+                  }
+                />
+              ) : (
+                <input
+                  type={field.type || "text"}
+                  value={item[field.key] || ""}
+                  placeholder={field.placeholder || ""}
+                  onChange={(event) =>
+                    onUpdate(index, field.key, event.target.value)
+                  }
+                />
+              )}
+            </label>
+          ))}
         </div>
-        {fields.map((field) => (
-          <label
-            className="form-group about-content-field"
-            key={field.key}
-          >
-            <span>{field.label}</span>
-            {field.multiline ? (
-              <textarea
-                rows={3}
-                value={item[field.key] || ""}
-                onChange={(event) =>
-                  onUpdate(index, field.key, event.target.value)
-                }
-              />
-            ) : (
-              <input
-                type={field.type || "text"}
-                value={item[field.key] || ""}
-                placeholder={field.placeholder || ""}
-                onChange={(event) =>
-                  onUpdate(index, field.key, event.target.value)
-                }
-              />
-            )}
-          </label>
-        ))}
-      </div>
+      </details>
     ))}
   </div>
 );
@@ -136,8 +143,11 @@ const ContactContentEditor = ({ content, onChange }) => {
 
   return (
     <div className="about-content-editor">
-      <fieldset className="about-editor-section">
-        <legend>Lokasi workshop</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Lokasi workshop</span>
+          <small>Alamat dan tautan peta</small>
+        </summary>
         <TextField
           label="Label bagian"
           value={content.workshop.eyebrow}
@@ -184,10 +194,13 @@ const ContactContentEditor = ({ content, onChange }) => {
           placeholder="https://maps.google.com/..."
           onChange={(value) => setField("workshop", "maps_url", value)}
         />
-      </fieldset>
+      </details>
 
-      <fieldset className="about-editor-section">
-        <legend>Jam dan kunjungan</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Jam dan kunjungan</span>
+          <small>Jadwal operasional dan informasi kunjungan</small>
+        </summary>
         <TextField
           label="Label jam operasional"
           value={content.workshop.hours_eyebrow}
@@ -223,10 +236,13 @@ const ContactContentEditor = ({ content, onChange }) => {
             setField("workshop", "visit_description", value)
           }
         />
-      </fieldset>
+      </details>
 
-      <fieldset className="about-editor-section">
-        <legend>Kontak resmi</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Kontak resmi</span>
+          <small>Kanal dan tautan kontak perusahaan</small>
+        </summary>
         <TextField
           label="Label bagian"
           value={content.official.eyebrow}
@@ -259,10 +275,13 @@ const ContactContentEditor = ({ content, onChange }) => {
             () => ({ label: "", value: "", href: "" }),
           )}
         />
-      </fieldset>
+      </details>
 
-      <fieldset className="about-editor-section">
-        <legend>Persiapan konsultasi</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Persiapan konsultasi</span>
+          <small>Langkah sebelum konsultasi</small>
+        </summary>
         <TextField
           label="Label bagian"
           value={content.preparation.eyebrow}
@@ -293,7 +312,7 @@ const ContactContentEditor = ({ content, onChange }) => {
             () => ({ title: "", description: "" }),
           )}
         />
-      </fieldset>
+      </details>
     </div>
   );
 };

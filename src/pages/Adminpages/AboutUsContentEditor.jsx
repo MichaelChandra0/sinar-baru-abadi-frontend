@@ -106,51 +106,58 @@ const ObjectListEditor = ({ title, items, nameLabel, content, onChange, section,
       </button>
     </div>
     {items.map((item, index) => (
-      <div className="about-object-item" key={`${section}-${field}-${index}`}>
-        <div className="about-object-item-heading">
-          <strong>{title} {index + 1}</strong>
-          <button
-            type="button"
-            className="about-remove-button"
-            onClick={() =>
-              removeArrayItem(content, onChange, section, field, index)
+      <details className="about-object-item" key={`${section}-${field}-${index}`}>
+        <summary>
+          {title} {index + 1}
+          {(section === "services" ? item.label : item.title) &&
+            ` · ${section === "services" ? item.label : item.title}`}
+        </summary>
+        <div className="about-object-fields">
+          <div className="about-object-item-heading">
+            <strong>{title} {index + 1}</strong>
+            <button
+              type="button"
+              className="about-remove-button"
+              onClick={() =>
+                removeArrayItem(content, onChange, section, field, index)
+              }
+            >
+              Hapus
+            </button>
+          </div>
+          <TextField
+            label={nameLabel}
+            value={section === "services" ? item.label : item.title}
+            onChange={(value) =>
+              updateArrayItem(
+                content,
+                onChange,
+                section,
+                field,
+                index,
+                section === "services" ? "label" : "title",
+                value
+              )
             }
-          >
-            Hapus
-          </button>
+          />
+          <TextField
+            label="Deskripsi"
+            value={item.description}
+            multiline
+            onChange={(value) =>
+              updateArrayItem(
+                content,
+                onChange,
+                section,
+                field,
+                index,
+                "description",
+                value
+              )
+            }
+          />
         </div>
-        <TextField
-          label={nameLabel}
-          value={section === "services" ? item.label : item.title}
-          onChange={(value) =>
-            updateArrayItem(
-              content,
-              onChange,
-              section,
-              field,
-              index,
-              section === "services" ? "label" : "title",
-              value
-            )
-          }
-        />
-        <TextField
-          label="Deskripsi"
-          value={item.description}
-          multiline
-          onChange={(value) =>
-            updateArrayItem(
-              content,
-              onChange,
-              section,
-              field,
-              index,
-              "description",
-              value
-            )
-          }
-        />
-      </div>
+      </details>
     ))}
   </div>
 );
@@ -169,8 +176,11 @@ const AboutUsContentEditor = ({ content, onChange }) => {
 
   return (
     <div className="about-content-editor">
-      <fieldset className="about-editor-section">
-        <legend>Hero halaman</legend>
+      <details className="about-editor-section" open>
+        <summary className="about-editor-section-heading">
+          <span>Hero halaman</span>
+          <small>Judul dan deskripsi utama</small>
+        </summary>
         <TextField
           label="Label kecil"
           value={content.hero.eyebrow}
@@ -187,10 +197,13 @@ const AboutUsContentEditor = ({ content, onChange }) => {
           multiline
           onChange={(value) => setField("hero", "description", value)}
         />
-      </fieldset>
+      </details>
 
-      <fieldset className="about-editor-section">
-        <legend>Profil toko</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Profil toko</span>
+          <small>Paragraf, gambar, dan catatan profil</small>
+        </summary>
         <TextField
           label="Label bagian"
           value={content.profile.eyebrow}
@@ -225,10 +238,13 @@ const AboutUsContentEditor = ({ content, onChange }) => {
           value={content.profile.footnote}
           onChange={(value) => setField("profile", "footnote", value)}
         />
-      </fieldset>
+      </details>
 
-      <fieldset className="about-editor-section">
-        <legend>Nilai yang kami pegang</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Nilai yang kami pegang</span>
+          <small>Prinsip dan nilai perusahaan</small>
+        </summary>
         <TextField
           label="Label bagian"
           value={content.values.eyebrow}
@@ -243,10 +259,13 @@ const AboutUsContentEditor = ({ content, onChange }) => {
           section="values"
           field="items"
         />
-      </fieldset>
+      </details>
 
-      <fieldset className="about-editor-section">
-        <legend>Komitmen mutu</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Komitmen mutu</span>
+          <small>Standar kualitas dan komitmen</small>
+        </summary>
         <TextField
           label="Label bagian"
           value={content.quality.eyebrow}
@@ -280,10 +299,13 @@ const AboutUsContentEditor = ({ content, onChange }) => {
           section="quality"
           field="items"
         />
-      </fieldset>
+      </details>
 
-      <fieldset className="about-editor-section">
-        <legend>Informasi layanan</legend>
+      <details className="about-editor-section">
+        <summary className="about-editor-section-heading">
+          <span>Informasi layanan</span>
+          <small>Pengantar dan daftar layanan</small>
+        </summary>
         <TextField
           label="Label bagian"
           value={content.services.eyebrow}
@@ -311,7 +333,7 @@ const AboutUsContentEditor = ({ content, onChange }) => {
           section="services"
           field="items"
         />
-      </fieldset>
+      </details>
     </div>
   );
 };
